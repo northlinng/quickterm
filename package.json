@@ -1,7 +1,7 @@
 {
   "name": "quickterm",
   "productName": "QuickTerm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Открытый SSH и SFTP клиент",
   "main": "src/main.js",
   "license": "MIT",
