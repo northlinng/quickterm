@@ -1,0 +1,152 @@
+// Вкладки и панели терминала
+const tabs = new Map();
+let active = null, split = false, cast = false, direction = 'row';
+
+function send(sid, data) {
+  for (const id of cast ? tabs.keys() : [sid]) qt.input(id, data);
+}
+function runSnippet(cmd, execute) {
+  if (!active) return status('Сначала подключись к серверу');
+  send(active, execute ? cmd + '\r' : cmd);
+  showView('term');
+}
+async function copySelection(term) {
+  if (term.getSelection()) await qt.clipWrite(term.getSelection());
+}
+
+async function openSession(h) {
+  const sid = crypto.randomUUID();
+  const node = el('div', 'term'), screen = el('div', 'screen'), bar = el('div', 'toolbar');
+  const btn = el('button', 'tab'), dot = el('span', 'dot');
+  const term = new Terminal({ fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace', fontSize: 14,
+    cursorBlink: true, theme: { background: '#0e121c', foreground: '#dbe7f5', cursor: '#bfe3ff', selectionBackground: '#2c4a68' } });
+  const fit = new FitAddon.FitAddon();
+  const t = { node, btn, dot, term, fit, host: h };
+  term.loadAddon(fit);
+  dot.style.background = h.color || '';
+  btn.append(dot, el('span', '', h.name), button('×', () => closeSession(sid), 'x', 'Закрыть'));
+  btn.onclick = () => selectSession(sid);
+  btn.oncontextmenu = (e) => menu(e, [
+    ['Дублировать', () => openSession(h)], ['Переподключить', () => reconnect(sid)],
+    ['Открыть SFTP', () => openSftp(h.id)], ['Закрыть', () => closeSession(sid)],
+    ['Закрыть остальные', () => [...tabs.keys()].filter((id) => id !== sid).forEach(closeSession)],
+  ]);
+  bar.append(el('span', 'title', h.name), el('span', 'grow'),
+    button('◫', () => splitWith(h, 'row'), '', 'Разделить вертикально'),
+    button('⬓', () => splitWith(h, 'column'), '', 'Разделить горизонтально'),
+    button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера'),
+    button('↻', () => reconnect(sid), '', 'Переподключить'),
+    button('Очистить', () => term.clear(), '', 'Очистить экран'),
+    button('{ }', () => toggleDrawer(sid), '', 'Сниппеты'),
+    button('×', () => closeSession(sid), '', 'Закрыть панель'));
+  node.append(bar, screen);
+  node.onmousedown = () => { if (active !== sid) { active = sid; layout(); } };
+  $('#panes').append(node);
+  $('#tabs').append(btn);
+  tabs.set(sid, t);
+  active = sid;
+  showView('term');
+  term.open(screen);
+  layout();
+  term.onData((d) => send(sid, d));
+  term.onResize((s) => qt.resize(sid, s));
+  term.onSelectionChange(() => run(() => copySelection(term)));
+  term.attachCustomKeyEventHandler((e) => {
+    const combo = e.ctrlKey && e.shiftKey && (e.code === 'KeyC' || e.code === 'KeyV');
+    const global = e.ctrlKey && (e.code === 'KeyK' || (e.altKey && e.code === 'KeyB'));
+    if (global) return false;
+    if (!combo) return true;
+    e.preventDefault();
+    if (e.type === 'keydown') run(async () => (e.code === 'KeyC' ? copySelection(term) : term.paste(await qt.clipRead())));
+    return false;
+  });
+  await start(sid);
+}
+
+async function start(sid) {
+  const t = tabs.get(sid), h = t.host;
+  status(`Подключаюсь к ${h.host}…`);
+  try {
+    await qt.open(sid, h.id, { cols: t.term.cols, rows: t.term.rows });
+    if (!tabs.has(sid)) return;
+    t.online = true;
+    status(`Подключено: ${h.user}@${h.host}`);
+    const snip = state.snippets.find((s) => s.title === h.startSnippet);
+    if (snip) qt.input(sid, snip.cmd + '\r');
+    layout();
+    ping();
+  } catch (e) { fail(e); t.term.writeln('\r\nНе удалось подключиться'); }
+}
+
+async function reconnect(sid) {
+  const h = tabs.get(sid).host;
+  closeSession(sid);
+  await openSession(h);
+}
+
+function splitWith(h, dir) {
+  direction = dir;
+  split = true;
+  return openSession(h);
+}
+
+function closeSession(sid) {
+  const t = tabs.get(sid);
+  if (!t) return;
+  qt.close(sid);
+  t.term.dispose(); t.node.remove(); t.btn.remove(); tabs.delete(sid);
+  if (active === sid) active = [...tabs.keys()].pop() || null;
+  if (tabs.size < 2) split = cast = false;
+  if (!tabs.size) $('#drawer').classList.remove('open');
+  showView(active || state.view !== 'term' ? state.view : 'vault');
+}
+
+function selectSession(sid) { active = sid; showView('term'); }
+
+function toggleDrawer(sid) {
+  active = sid;
+  const d = $('#drawer');
+  d.classList.toggle('open');
+  $('#drawerList').replaceChildren(...state.snippets.map((s) => {
+    const row = el('div', 'snip'), acts = el('div', 'row');
+    acts.append(button('Вставить', () => runSnippet(s.cmd, false)), button('Выполнить', () => runSnippet(s.cmd, true), 'primary'));
+    row.append(el('b', '', s.title), el('code', '', s.cmd), acts);
+    return row;
+  }));
+  if (!state.snippets.length) $('#drawerList').append(el('p', 'hint', 'Добавь сниппеты в разделе «Сниппеты».'));
+  layout();
+}
+
+function layout() {
+  const panes = $('#panes');
+  panes.className = split ? 'split dir-' + direction : '';
+  panes.classList.toggle('cast', cast);
+  for (const [id, t] of tabs) {
+    t.node.hidden = !split && id !== active;
+    t.node.classList.toggle('focus', id === active);
+    t.btn.classList.toggle('on', state.view === 'term' && id === active);
+    t.dot.classList.toggle('online', !!t.online);
+  }
+  $('#split').hidden = tabs.size < 2;
+  $('#cast').hidden = tabs.size < 2;
+  $('#split').classList.toggle('on', split);
+  $('#cast').classList.toggle('on', cast);
+  $('#proto').textContent = active ? `SSH-2 · ${tabs.get(active).host.host}` : 'нет сессии';
+  if (state.view !== 'term') return;
+  for (const t of tabs.values()) if (!t.node.hidden && t.term.element) t.fit.fit();
+  tabs.get(active)?.term.focus();
+}
+
+// Ввод «всем» имеет смысл, только когда терминалы видно, поэтому включает сплит
+function toggleCast() {
+  if (tabs.size < 2) return;
+  cast = !cast;
+  if (cast) split = true;
+  showView('term');
+}
+
+async function ping() {
+  const ms = active && tabs.get(active)?.online ? await qt.ping(active) : null;
+  $('#ping').textContent = ms == null ? 'пинг: нет' : `пинг: ${ms} мс`;
+}
+setInterval(() => run(ping), 5000);

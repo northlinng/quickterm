@@ -1,14 +1,20 @@
 const { contextBridge, ipcRenderer: ipc } = require('electron');
-const inv = (ch) => (...a) => ipc.invoke(ch, ...a);
-contextBridge.exposeInMainWorld('qt', {
-  hosts: inv('hosts:list'), saveHost: inv('hosts:save'), removeHost: inv('hosts:remove'),
-  snippets: inv('snip:list'), saveSnippets: inv('snip:save'),
-  known: inv('known:list'), forget: inv('known:remove'),
-  pickKey: inv('key:pick'), open: inv('ssh:open'),
-  input: (s, d) => ipc.send('ssh:input', s, d),
-  resize: (s, z) => ipc.send('ssh:resize', s, z),
-  close: (s) => ipc.send('ssh:close', s),
-  onData: (f) => ipc.on('ssh:data', (_, s, d) => f(s, d)),
-  onClosed: (f) => ipc.on('ssh:closed', (_, s) => f(s)),
-  local: inv('fs:local'), remote: inv('fs:remote'), copy: inv('fs:copy'),
-});
+const api = {};
+const invoke = {
+  hosts: 'hosts:list', saveHost: 'hosts:save', removeHost: 'hosts:remove',
+  keys: 'keys:list', generateKey: 'keys:generate', importKey: 'keys:import', removeKey: 'keys:remove',
+  snippets: 'snip:list', saveSnippets: 'snip:save',
+  rules: 'rules:list', saveRule: 'rules:save', removeRule: 'rules:remove',
+  startTunnel: 'tunnel:start', stopTunnel: 'tunnel:stop',
+  known: 'known:list', forget: 'known:remove', clipRead: 'clip:read', clipWrite: 'clip:write',
+  open: 'ssh:open', ping: 'ssh:ping',
+  list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
+};
+for (const [name, ch] of Object.entries(invoke)) api[name] = (...a) => ipc.invoke(ch, ...a);
+api.input = (s, d) => ipc.send('ssh:input', s, d);
+api.resize = (s, z) => ipc.send('ssh:resize', s, z);
+api.close = (s) => ipc.send('ssh:close', s);
+api.onData = (f) => ipc.on('ssh:data', (_, s, d) => f(s, d));
+api.onClosed = (f) => ipc.on('ssh:closed', (_, s) => f(s));
+api.onTunnel = (f) => ipc.on('tunnel:state', (_, id, on) => f(id, on));
+contextBridge.exposeInMainWorld('qt', api);
