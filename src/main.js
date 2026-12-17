@@ -33,6 +33,15 @@ ipcMain.handle('hosts:save', (_, h) => {
 ipcMain.handle('hosts:remove', (_, id) =>
   save('hosts.json', load('hosts.json', []).filter((h) => h.id !== id)));
 
+ipcMain.handle('snip:list', () => load('snippets.json', []));
+ipcMain.handle('snip:save', (_, list) => save('snippets.json', list));
+ipcMain.handle('known:list', () => load('known.json', {}));
+ipcMain.handle('known:remove', (_, id) => {
+  const k = load('known.json', {});
+  delete k[id];
+  save('known.json', k);
+});
+
 ipcMain.handle('key:pick', async () =>
   (await dialog.showOpenDialog(win, { properties: ['openFile'] })).filePaths[0] || '');
 
@@ -126,7 +135,7 @@ ipcMain.handle('fs:copy', async (_, sid, way, localDir, remoteDir, name) => {
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1200, height: 760, backgroundColor: '#14121b', autoHideMenuBar: true,
+    width: 1200, height: 760, backgroundColor: '#10141f', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.loadFile(path.join(__dirname, 'index.html'));
