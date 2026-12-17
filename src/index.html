@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>QuickTerm</title>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<aside>
+  <div class="logo"><b>&gt;_</b> QuickTerm</div>
+  <input id="search" placeholder="Поиск серверов">
+  <div id="hosts"></div>
+  <button id="add" class="primary">+ Новый сервер</button>
+</aside>
+<main>
+  <header><div id="tabs"></div>
+    <div class="switch"><button id="vTerm" class="on">Терминал</button><button id="vSftp">SFTP</button></div>
+  </header>
+  <section id="terms"><p id="empty">Выбери сервер слева, чтобы подключиться</p></section>
+  <section id="sftp" hidden>
+    <div class="pane" id="local"><h4>Этот компьютер</h4><div class="path"></div><ul></ul></div>
+    <div class="pane" id="remote"><h4>Сервер</h4><div class="path"></div><ul></ul></div>
+  </section>
+  <footer id="status">Готов</footer>
+</main>
+<dialog id="dlg"><form method="dialog">
+  <h3>Сервер</h3>
+  <input name="name" placeholder="Название" required>
+  <input name="group" placeholder="Группа">
+  <div class="row"><input name="host" placeholder="Адрес" required><input name="port" type="number" value="22" min="1" max="65535"></div>
+  <input name="user" placeholder="Пользователь" required>
+  <input name="password" type="password" placeholder="Пароль (или фраза от ключа)">
+  <div class="row"><input name="keyPath" placeholder="Файл ключа (необязательно)"><button type="button" id="pick">…</button></div>
+  <div class="row end"><button value="del" formnovalidate id="del">Удалить</button><button value="no" formnovalidate>Отмена</button><button value="ok" class="primary">Сохранить</button></div>
+</form></dialog>
+<script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="app.js"></script>
+</body></html>
