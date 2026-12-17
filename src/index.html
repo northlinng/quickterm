@@ -5,23 +5,44 @@
 <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<aside>
-  <div class="logo"><b>&gt;_</b> QuickTerm</div>
-  <input id="search" placeholder="Поиск серверов">
-  <div id="hosts"></div>
-  <button id="add" class="primary">+ Новый сервер</button>
-</aside>
+<header>
+  <div id="logo" aria-label="QuickTerm"></div>
+  <button id="vHosts" class="tab">▦ Хосты</button>
+  <button id="vSftp" class="tab">⇅ SFTP</button>
+  <i class="sep"></i>
+  <div id="tabs"></div>
+  <button id="plus" title="Новое подключение">+</button>
+  <button id="split" title="Разделить экран">◫ Сплит</button>
+  <button id="cast" title="Ввод во все окна (Ctrl+Alt+B)">⇶ Всем</button>
+</header>
 <main>
-  <header><div id="tabs"></div>
-    <div class="switch"><button id="vTerm" class="on">Терминал</button><button id="vSftp">SFTP</button></div>
-  </header>
-  <section id="terms"><p id="empty">Выбери сервер слева, чтобы подключиться</p></section>
+  <section id="vault">
+    <nav>
+      <button data-page="hosts" class="on">▤ Хосты</button>
+      <button data-page="snips">{ } Сниппеты</button>
+      <button data-page="known">◉ Известные хосты</button>
+    </nav>
+    <div id="content">
+      <div id="hostsPage">
+        <div class="bar"><input id="search" placeholder="Найти хост или user@адрес"><button id="add" class="primary">+ Новый хост</button></div>
+        <h2>Группы</h2><div id="groups" class="grid"></div>
+        <h2>Хосты</h2><div id="hosts" class="grid"></div>
+      </div>
+      <div id="snipsPage" hidden>
+        <form class="bar" id="snipForm"><input name="title" placeholder="Название" required><input name="cmd" placeholder="Команда" required><button class="primary">Добавить</button></form>
+        <p class="hint">Клик по сниппету вставит команду в активный терминал. Enter нажимаешь сам.</p>
+        <div id="snips" class="grid"></div>
+      </div>
+      <div id="knownPage" hidden><h2>Известные хосты</h2><div id="known" class="grid"></div></div>
+    </div>
+  </section>
+  <section id="terms" hidden></section>
   <section id="sftp" hidden>
     <div class="pane" id="local"><h4>Этот компьютер</h4><div class="path"></div><ul></ul></div>
     <div class="pane" id="remote"><h4>Сервер</h4><div class="path"></div><ul></ul></div>
   </section>
-  <footer id="status">Готов</footer>
 </main>
+<footer id="status">Готов</footer>
 <dialog id="dlg"><form method="dialog">
   <h3>Сервер</h3>
   <input name="name" placeholder="Название" required>
