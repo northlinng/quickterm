@@ -1,0 +1,60 @@
+// Общие помощники и состояние
+const qt = window.qt;
+const $ = (s) => document.querySelector(s);
+function el(tag, cls, text) {
+  return Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' });
+}
+function button(text, fn, cls, title) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.title = title || '';
+  b.onclick = (e) => { e.stopPropagation(); run(() => fn(e)); };
+  return b;
+}
+const state = { hosts: [], keys: [], snippets: [], rules: [], view: 'vault', page: 'hosts', group: null };
+const status = (t) => ($('#status').textContent = t);
+const fail = (e) => status('Ошибка: ' + e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''));
+async function run(fn) { try { return await fn(); } catch (e) { fail(e); } }
+
+async function reload() {
+  [state.hosts, state.keys, state.snippets, state.rules] =
+    await Promise.all([qt.hosts(), qt.keys(), qt.snippets(), qt.rules()]);
+  $('#tunCount').textContent = 'туннели: ' + state.rules.filter((r) => r.active).length;
+}
+
+// Поле формы: {name, label, value, type, options:[[значение, подпись]], required}
+function field(f) {
+  const wrap = el('label', 'field');
+  const input = el(f.options ? 'select' : 'input');
+  input.name = f.name;
+  if (f.options) input.append(...f.options.map(([v, t]) => new Option(t, v)));
+  else input.type = f.type || 'text';
+  input.value = f.value ?? '';
+  input.required = !!f.required;
+  input.placeholder = f.hint || '';
+  wrap.append(el('span', '', f.label), input);
+  return wrap;
+}
+const values = (form) => Object.fromEntries(new FormData(form));
+
+// Свой диалог: window.prompt в Electron не работает
+function ask(title, fields) {
+  const d = $('#ask');
+  d.querySelector('h3').textContent = title;
+  d.querySelector('.fields').replaceChildren(...fields.map(field));
+  d.returnValue = '';
+  d.showModal();
+  return new Promise((ok) => d.addEventListener('close',
+    () => ok(d.returnValue === 'ok' ? values(d.querySelector('form')) : null), { once: true }));
+}
+
+function menu(e, items) {
+  e.preventDefault();
+  e.stopPropagation();
+  const m = $('#menu');
+  m.replaceChildren(...items.map(([t, fn]) => button(t, () => { m.hidden = true; return fn(); })));
+  m.hidden = false;
+  m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth - 8) + 'px';
+  m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 8) + 'px';
+}
+window.addEventListener('click', () => ($('#menu').hidden = true));
