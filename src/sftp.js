@@ -18,8 +18,8 @@ for (const [side, p] of Object.entries(panes)) {
     button('↻', () => listDir(side), '', 'Обновить'),
     button('+ Папка', () => makeDir(side)),
     button('Переименовать', () => renameItem(side)),
-    button('Удалить', () => removeItem(side), 'danger'),
-    button(side === 'local' ? 'Загрузить →' : '← Скачать', () => copyItem(side), 'primary'));
+    button('Удалить', () => removeItem(side), 'danger'));
+  head.append(button(side === 'local' ? 'Загрузить →' : '← Скачать', () => copyItem(side), 'primary'));
   p.path.onkeydown = (e) => { if (e.key === 'Enter') listDir(side, p.path.value); };
   node.append(head, tools, p.list);
   node.ondragover = (e) => e.preventDefault();
