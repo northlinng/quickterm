@@ -58,3 +58,13 @@ nav .bottom{margin-top:auto}
 .about p{line-height:1.55;max-width:560px}.about .free{color:var(--accent);font-weight:600}.about .meta{color:var(--dim);font:12px var(--mono)}
 #logo{display:flex;align-items:center;gap:9px}#logo img{width:22px;height:22px}
 .about .big{display:flex;align-items:center;gap:14px}.about .big img{width:64px;height:64px;filter:drop-shadow(0 6px 18px rgba(124,196,255,.35))}
+
+*{scrollbar-width:thin;scrollbar-color:rgba(130,145,170,.35) transparent}
+.xterm-viewport{scrollbar-width:thin;scrollbar-color:rgba(130,145,170,.35) transparent}
+#drawer{overflow-x:hidden}
+.head{min-height:50px}.head select{padding:5px 10px}
+.tools .path{flex:1 1 140px;min-width:140px}
+.acts{background:linear-gradient(90deg,transparent,var(--card) 22px);padding:2px 2px 2px 26px;border-radius:0 10px 10px 0}
+.icon{font-size:15px}
+.card:hover .acts,.card:focus-within .acts,.acts{pointer-events:none}
+.card:hover .acts button,.card:focus-within .acts button{pointer-events:auto}
