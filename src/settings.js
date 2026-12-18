@@ -112,18 +112,18 @@ function sAbout(b) {
   const c = el('div', 'about'), logo = el('div', 'big'), acts = el('div', 'row');
   logo.innerHTML = '<img class="for-light" src="logo-light.png" alt="quickterm"><img class="for-dark" src="logo-dark.png" alt="quickterm">';
   acts.append(
-    button('GitHub', () => qt.openUrl(REPO_URL), 'primary'),
+    button('GitHub', () => qt.openUrl(REPO_URL), 'primary', '', 'link'),
     button('Проверить обновления', async () => {
       status('Проверяю обновления…');
       const r = await qt.checkUpdate();
       if (!r) status('Релизов на GitHub пока нет');
       else if (r.tag.replace(/^v/, '') === VERSION) status('У тебя последняя версия');
       else { status('Доступна версия ' + r.tag); await qt.openUrl(r.url); }
-    }),
+    }, '', '', 'refresh'),
     button('Скопировать инфо для баг-репорта', async () => {
       await qt.clipWrite(await qt.sysInfo());
       status('Системная информация скопирована');
-    }));
+    }, '', '', 'bug'));
   const free = el('p', '');
   free.append(el('span', 'free', 'Открытый исходный код. Бесплатно навсегда. '),
     document.createTextNode('Никаких подписок, пробных периодов и платных функций: мы не возьмём с вас ни цента, пользуйтесь на здоровье.'));

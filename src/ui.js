@@ -4,10 +4,11 @@ const $ = (s) => document.querySelector(s);
 function el(tag, cls, text) {
   return Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' });
 }
-function button(text, fn, cls, title) {
+function button(text, fn, cls, title, icon) {
   const b = el('button', cls, text);
   b.type = 'button';
   b.title = title || '';
+  if (icon) { b.prepend(ic(icon)); if (!text) b.classList.add('ico'); }
   b.onclick = (e) => { e.stopPropagation(); run(() => fn(e)); };
   return b;
 }

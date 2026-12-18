@@ -23,7 +23,7 @@ async function openSession(h) {
   const t = { node, btn, dot, term, fit, host: h };
   term.loadAddon(fit);
   dot.style.background = h.color || '';
-  btn.append(dot, el('span', '', h.name), button('×', () => closeSession(sid), 'x', 'Закрыть'));
+  btn.append(dot, el('span', '', h.name), button('', () => closeSession(sid), 'x', 'Закрыть', 'x'));
   btn.onclick = () => selectSession(sid);
   btn.oncontextmenu = (e) => menu(e, [
     ['Дублировать', () => openSession(h)], ['Переподключить', () => reconnect(sid)],
@@ -31,13 +31,13 @@ async function openSession(h) {
     ['Закрыть остальные', () => [...tabs.keys()].filter((id) => id !== sid).forEach(closeSession)],
   ]);
   bar.append(el('span', 'title', h.name), el('span', 'grow'),
-    button('◫', () => splitWith(h, 'row'), '', 'Разделить вертикально'),
-    button('⬓', () => splitWith(h, 'column'), '', 'Разделить горизонтально'),
-    ...(h.local ? [] : [button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера')]),
-    button('↻', () => reconnect(sid), '', 'Переподключить'),
-    button('Очистить', () => term.clear(), '', 'Очистить экран'),
-    button('{ }', () => toggleDrawer(sid), '', 'Сниппеты'),
-    button('×', () => closeSession(sid), '', 'Закрыть панель'));
+    button('', () => splitWith(h, 'row'), '', 'Разделить вертикально', 'columns'),
+    button('', () => splitWith(h, 'column'), '', 'Разделить горизонтально', 'rows'),
+    ...(h.local ? [] : [button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера', 'folder')]),
+    button('', () => reconnect(sid), '', 'Переподключить', 'refresh'),
+    button('Очистить', () => term.clear(), '', 'Очистить экран', 'eraser'),
+    button('', () => toggleDrawer(sid), '', 'Сниппеты', 'code'),
+    button('', () => closeSession(sid), '', 'Закрыть панель', 'x'));
   node.append(bar, screen);
   node.oncontextmenu = (e) => { if (!prefs.rightPaste) return; e.preventDefault(); run(async () => term.paste(await qt.clipRead())); };
   node.onmousedown = () => { if (active !== sid) { active = sid; layout(); } };
@@ -114,7 +114,7 @@ function toggleDrawer(sid) {
   d.classList.toggle('open');
   $('#drawerList').replaceChildren(...state.snippets.map((s) => {
     const row = el('div', 'snip'), acts = el('div', 'row');
-    acts.append(button('Вставить', () => runSnippet(s.cmd, false)), button('Выполнить', () => runSnippet(s.cmd, true), 'primary'));
+    acts.append(button('Вставить', () => runSnippet(s.cmd, false), '', '', 'copy'), button('Выполнить', () => runSnippet(s.cmd, true), 'primary', '', 'play'));
     row.append(el('b', '', s.title), el('code', '', s.cmd), acts);
     return row;
   }));

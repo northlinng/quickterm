@@ -13,13 +13,13 @@ for (const [side, p] of Object.entries(panes)) {
     head.append(p.select);
   }
   tools.append(
-    button('↑', () => listDir(side, p.parent), '', 'Выше'),
+    button('', () => listDir(side, p.parent), '', 'Выше', 'up'),
     p.path,
-    button('↻', () => listDir(side), '', 'Обновить'),
-    button('+ Папка', () => makeDir(side)),
-    button('Переименовать', () => renameItem(side)),
-    button('Удалить', () => removeItem(side), 'danger'));
-  head.append(button(side === 'local' ? 'Загрузить →' : '← Скачать', () => copyItem(side), 'primary'));
+    button('', () => listDir(side), '', 'Обновить', 'refresh'),
+    button('Папка', () => makeDir(side), '', '', 'folderPlus'),
+    button('Переименовать', () => renameItem(side), '', '', 'pencil'),
+    button('Удалить', () => removeItem(side), 'danger', '', 'trash'));
+  head.append(button(side === 'local' ? 'Загрузить' : 'Скачать', () => copyItem(side), 'primary', '', side === 'local' ? 'upload' : 'download'));
   p.path.onkeydown = (e) => { if (e.key === 'Enter') listDir(side, p.path.value); };
   node.append(head, tools, p.list);
   node.ondragover = (e) => e.preventDefault();
