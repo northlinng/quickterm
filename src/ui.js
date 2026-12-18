@@ -1,5 +1,5 @@
 // Общие помощники и состояние
-const qt = window.qt;
+const qt = window.quickterm;
 const $ = (s) => document.querySelector(s);
 function el(tag, cls, text) {
   return Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' });

@@ -18,7 +18,7 @@ async function showPage(page = state.page) {
   await run(reload);
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.page === page));
   $('#search').hidden = page !== 'hosts';
-  $('#add').hidden = page === 'known';
+  $('#add').hidden = page === 'known' || page === 'settings';
   await run(PAGES[page]);
 }
 
@@ -38,6 +38,7 @@ const section = (title, cards, empty) => {
 };
 
 const PAGES = {
+  settings: renderSettings,
   hosts() {
     const q = $('#search').value.toLowerCase();
     const groups = {};
@@ -248,7 +249,10 @@ $('#palInput').onkeydown = (e) => {
 
 // --- Кнопки ---
 $('#vHosts').onclick = () => { showView('vault'); showPage('hosts'); };
-$('#plus').onclick = openPalette;
+$('#plus').onclick = (e) => run(async () => {
+  const list = await qt.localShells();
+  menu(e, [...list.map(([p, n]) => ['Локальный терминал: ' + n, () => openLocal(p, n)]), ['SSH-подключение…', openPalette]]);
+});
 $('#palBtn').onclick = openPalette;
 $('#vSftp').onclick = () => openSftp();
 $('#split').onclick = () => { split = !split; if (!split) cast = false; showView('term'); };
@@ -258,7 +262,7 @@ $('#search').oninput = () => PAGES.hosts();
 $('#add').onclick = () => run(() => ({ hosts: () => inspectHost(), keys: addKey, rules: () => editRule(), snips: () => editSnippet() })[state.page]());
 document.querySelectorAll('#nav button').forEach((b) => (b.onclick = () => { closeInspector(); showPage(b.dataset.page); }));
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.code === 'KeyK') { e.preventDefault(); openPalette(); }
+  if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === prefs.paletteKey) { e.preventDefault(); openPalette(); }
   if (e.ctrlKey && e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleCast(); }
   if (e.key === 'Escape') { $('#menu').hidden = true; closeInspector(); }
 }, true);
@@ -273,5 +277,7 @@ qt.onClosed((sid) => {
   layout();
 });
 qt.onTunnel(() => run(async () => { await reload(); if (state.view === 'vault' && state.page === 'rules') PAGES.rules(); }));
+matchMedia('(prefers-color-scheme: dark)').onchange = () => prefs.theme === 'system' && applyPrefs();
+applyPrefs();
 showView('vault');
 showPage('hosts');

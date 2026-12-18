@@ -18,8 +18,7 @@ async function openSession(h) {
   const sid = crypto.randomUUID();
   const node = el('div', 'term'), screen = el('div', 'screen'), bar = el('div', 'toolbar');
   const btn = el('button', 'tab'), dot = el('span', 'dot');
-  const term = new Terminal({ fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace', fontSize: 14,
-    cursorBlink: true, theme: { background: '#0e121c', foreground: '#dbe7f5', cursor: '#bfe3ff', selectionBackground: '#2c4a68' } });
+  const term = new Terminal(termOptions());
   const fit = new FitAddon.FitAddon();
   const t = { node, btn, dot, term, fit, host: h };
   term.loadAddon(fit);
@@ -28,18 +27,19 @@ async function openSession(h) {
   btn.onclick = () => selectSession(sid);
   btn.oncontextmenu = (e) => menu(e, [
     ['Дублировать', () => openSession(h)], ['Переподключить', () => reconnect(sid)],
-    ['Открыть SFTP', () => openSftp(h.id)], ['Закрыть', () => closeSession(sid)],
+    ...(h.local ? [] : [['Открыть SFTP', () => openSftp(h.id)]]), ['Закрыть', () => closeSession(sid)],
     ['Закрыть остальные', () => [...tabs.keys()].filter((id) => id !== sid).forEach(closeSession)],
   ]);
   bar.append(el('span', 'title', h.name), el('span', 'grow'),
     button('◫', () => splitWith(h, 'row'), '', 'Разделить вертикально'),
     button('⬓', () => splitWith(h, 'column'), '', 'Разделить горизонтально'),
-    button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера'),
+    ...(h.local ? [] : [button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера')]),
     button('↻', () => reconnect(sid), '', 'Переподключить'),
     button('Очистить', () => term.clear(), '', 'Очистить экран'),
     button('{ }', () => toggleDrawer(sid), '', 'Сниппеты'),
     button('×', () => closeSession(sid), '', 'Закрыть панель'));
   node.append(bar, screen);
+  node.oncontextmenu = (e) => { if (!prefs.rightPaste) return; e.preventDefault(); run(async () => term.paste(await qt.clipRead())); };
   node.onmousedown = () => { if (active !== sid) { active = sid; layout(); } };
   $('#panes').append(node);
   $('#tabs').append(btn);
@@ -50,10 +50,10 @@ async function openSession(h) {
   layout();
   term.onData((d) => send(sid, d));
   term.onResize((s) => qt.resize(sid, s));
-  term.onSelectionChange(() => run(() => copySelection(term)));
+  term.onSelectionChange(() => { if (prefs.copyOnSelect) run(() => copySelection(term)); });
   term.attachCustomKeyEventHandler((e) => {
     const combo = e.ctrlKey && e.shiftKey && (e.code === 'KeyC' || e.code === 'KeyV');
-    const global = e.ctrlKey && (e.code === 'KeyK' || (e.altKey && e.code === 'KeyB'));
+    const global = e.ctrlKey && (e.code === prefs.paletteKey || (e.altKey && e.code === 'KeyB'));
     if (global) return false;
     if (!combo) return true;
     e.preventDefault();
@@ -65,23 +65,28 @@ async function openSession(h) {
 
 async function start(sid) {
   const t = tabs.get(sid), h = t.host;
-  status(`Подключаюсь к ${h.host}…`);
+  status(h.local ? `Запускаю ${h.name}…` : `Подключаюсь к ${h.host}…`);
   try {
-    await qt.open(sid, h.id, { cols: t.term.cols, rows: t.term.rows });
+    const size = { cols: t.term.cols, rows: t.term.rows };
+    await (h.local ? qt.openLocal(sid, h.shell, size) : qt.open(sid, h.id, size));
     if (!tabs.has(sid)) return;
     t.online = true;
-    status(`Подключено: ${h.user}@${h.host}`);
+    status(h.local ? `Локальный терминал: ${h.name}` : `Подключено: ${h.user}@${h.host}`);
     const snip = state.snippets.find((s) => s.title === h.startSnippet);
     if (snip) qt.input(sid, snip.cmd + '\r');
     layout();
     ping();
-  } catch (e) { fail(e); t.term.writeln('\r\nНе удалось подключиться'); }
+  } catch (e) { fail(e); t.term.writeln('\r\nНе удалось подключиться: ' + e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); }
 }
 
 async function reconnect(sid) {
   const h = tabs.get(sid).host;
   closeSession(sid);
   await openSession(h);
+}
+
+function openLocal(shellPath, name) {
+  return openSession({ id: 'local-' + shellPath, local: true, shell: shellPath, name, host: 'localhost', user: '' });
 }
 
 function splitWith(h, dir) {
@@ -131,7 +136,7 @@ function layout() {
   $('#cast').hidden = tabs.size < 2;
   $('#split').classList.toggle('on', split);
   $('#cast').classList.toggle('on', cast);
-  $('#proto').textContent = active ? `SSH-2 · ${tabs.get(active).host.host}` : 'нет сессии';
+  $('#proto').textContent = active ? (tabs.get(active).host.local ? `локальный · ${tabs.get(active).host.name}` : `SSH-2 · ${tabs.get(active).host.host}`) : 'нет сессии';
   if (state.view !== 'term') return;
   for (const t of tabs.values()) if (!t.node.hidden && t.term.element) t.fit.fit();
   tabs.get(active)?.term.focus();

@@ -3,16 +3,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
 <title>QuickTerm</title>
 <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <header>
-  <div id="logo"><b>&gt;</b> quickterm<i>_</i></div>
+  <div id="logo"><img src="icon.png" alt=""><span><b>&gt;</b> quickterm<i>_</i></span></div>
   <button id="vHosts">Хосты</button><button id="vSftp">SFTP</button>
   <span class="sep"></span>
   <div id="tabs"></div>
   <button id="plus" class="ghost" title="Новое подключение">+</button>
   <span class="grow"></span>
-  <button id="palBtn" class="ghost">Поиск <kbd>Ctrl K</kbd></button>
+  <button id="palBtn" class="ghost">Поиск <kbd id="palKey">Ctrl K</kbd></button>
   <button id="split" title="Показать все сессии рядом">Сплит</button>
   <button id="cast" title="Ввод во все терминалы (Ctrl+Alt+B)">Всем</button>
 </header>
@@ -23,6 +24,7 @@
     <button data-page="rules">Проброс портов</button>
     <button data-page="snips">Сниппеты</button>
     <button data-page="known">Известные хосты</button>
+    <button data-page="settings" class="bottom">⚙ Настройки</button>
   </nav>
   <section id="vault">
     <div class="bar"><input id="search" placeholder="Поиск по имени, адресу или тегу"><button id="add" class="primary">+ Добавить</button></div>
@@ -43,6 +45,7 @@
 <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
 <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
 <script src="ui.js"></script>
+<script src="settings.js"></script>
 <script src="term.js"></script>
 <script src="sftp.js"></script>
 <script src="app.js"></script>
