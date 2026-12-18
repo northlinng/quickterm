@@ -122,6 +122,7 @@ private struct InfoRow: View {
 struct HostDetailView: View {
     @EnvironmentObject var store: Store
     let hostId: String
+    @State private var showTerminal = false
 
     private var host: Host? { store.snapshot.hosts.first { $0.id == hostId } }
 
@@ -147,7 +148,9 @@ struct HostDetailView: View {
                             if let g = h.group, !g.isEmpty { InfoRow(label: "Группа", value: g) }
                             if let t = h.tags, !t.isEmpty { InfoRow(label: "Теги", value: t) }
                         }
-                        GlassSection("Действия", footer: "Подключение из приложения появится в следующей версии.") {
+                        GlassSection("Действия", footer: "Ключи RSA и ключи с паролем в iOS-версии пока не поддерживаются: используй ed25519 без пароля.") {
+                            Button("Подключиться") { showTerminal = true }
+                                .glassButton(prominent: true)
                             Button("Скопировать команду ssh") {
                                 let port = h.displayPort == 22 ? "" : " -p \(h.displayPort)"
                                 UIPasteboard.general.string = "ssh \(h.user)@\(h.host)\(port)"
@@ -159,6 +162,10 @@ struct HostDetailView: View {
                 }
                 .navigationTitle(h.name)
                 .navigationBarTitleDisplayMode(.inline)
+                .fullScreenCover(isPresented: $showTerminal) {
+                    TerminalScreen(host: h)
+                        .environmentObject(store)
+                }
             } else {
                 Text("Хост удалён")
             }
