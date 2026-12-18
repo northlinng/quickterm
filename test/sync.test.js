@@ -209,3 +209,12 @@ test('пакет: чужие поля не попадают в хранилищ�
   assert.throws(() => sync.applyBundle({ v: 1, hosts: 'x', keys: [], snippets: [], rules: [], known: {} }, empty, enc), /повреждён/);
   assert.throws(() => sync.applyBundle({ v: 1, hosts: [{ id: 1 }], keys: [], snippets: [], rules: [], known: {} }, empty, enc), /повреждён/);
 });
+
+test('фикстура для iOS расшифровывается этим же кодом', () => {
+  const fx = JSON.parse(fs.readFileSync(path.join(__dirname, '../ios/QuickTermTests/fixture.json'), 'utf8'));
+  const { topic, key } = sync.derive(sync.parsePhrase(fx.phrase).entropy);
+  assert.equal(topic, fx.topic);
+  const events = fx.messages.map((message) => ({ time: 1, message }));
+  assert.deepEqual(sync.open(key, sync.fromMessages(events)), fx.bundle);
+  assert.ok(fx.messages.length > 1);
+});
