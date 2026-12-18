@@ -29,6 +29,11 @@ final class Store: ObservableObject {
         persist()
     }
 
+    func setKnown(_ id: String, _ fingerprint: String) {
+        snapshot.known[id] = fingerprint
+        persist()
+    }
+
     func deleteHost(_ id: String) {
         snapshot.hosts.removeAll { $0.id == id }
         secrets.remove("host:" + id)

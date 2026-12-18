@@ -8,6 +8,16 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+packages:
+  NIOSSH:
+    url: https://github.com/apple/swift-nio-ssh
+    from: 0.8.0
+  SwiftNIO:
+    url: https://github.com/apple/swift-nio
+    from: 2.65.0
+  SwiftTerm:
+    url: https://github.com/migueldeicaz/SwiftTerm
+    from: 1.2.0
 targets:
   QuickTerm:
     type: application
@@ -16,6 +26,15 @@ targets:
       - path: QuickTerm
       - path: ../src/sync/wordlist-en.txt
         buildPhase: resources
+    dependencies:
+      - package: NIOSSH
+        product: NIOSSH
+      - package: SwiftNIO
+        product: NIOCore
+      - package: SwiftNIO
+        product: NIOPosix
+      - package: SwiftTerm
+        product: SwiftTerm
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.northlinng.quickterm.ios
@@ -24,6 +43,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: QuickTerm
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Подключение к серверам в локальной сети"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
