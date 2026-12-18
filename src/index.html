@@ -8,30 +8,30 @@
 <body>
 <header>
   <div id="logo"><img class="for-light" src="logo-light.png" alt="quickterm"><img class="for-dark" src="logo-dark.png" alt="quickterm"></div>
-  <button id="vHosts">Хосты</button><button id="vSftp">SFTP</button>
+  <button id="vHosts" data-ic="server">Хосты</button><button id="vSftp" data-ic="folder">SFTP</button>
   <span class="sep"></span>
   <div id="tabs"></div>
-  <button id="plus" class="ghost" title="Новое подключение">+</button>
+  <button id="plus" class="ghost ico" data-ic="plus" title="Новое подключение"></button>
   <span class="grow"></span>
-  <button id="palBtn" class="ghost">Поиск <kbd id="palKey">Ctrl K</kbd></button>
-  <button id="split" title="Показать все сессии рядом">Сплит</button>
-  <button id="cast" title="Ввод во все терминалы (Ctrl+Alt+B)">Всем</button>
+  <button id="palBtn" class="ghost" data-ic="search">Поиск <kbd id="palKey">Ctrl K</kbd></button>
+  <button id="split" data-ic="columns" title="Показать все сессии рядом">Сплит</button>
+  <button id="cast" data-ic="broadcast" title="Ввод во все терминалы (Ctrl+Alt+B)">Всем</button>
 </header>
 <main>
   <nav id="nav">
-    <button data-page="hosts">Хосты</button>
-    <button data-page="keys">Ключи</button>
-    <button data-page="rules">Проброс портов</button>
-    <button data-page="snips">Сниппеты</button>
-    <button data-page="known">Известные хосты</button>
-    <button data-page="settings" class="bottom">⚙ Настройки</button>
+    <button data-page="hosts" data-ic="server">Хосты</button>
+    <button data-page="keys" data-ic="key">Ключи</button>
+    <button data-page="rules" data-ic="tunnel">Проброс портов</button>
+    <button data-page="snips" data-ic="code">Сниппеты</button>
+    <button data-page="known" data-ic="shield">Известные хосты</button>
+    <button data-page="settings" class="bottom" data-ic="sliders">Настройки</button>
   </nav>
   <section id="vault">
-    <div class="bar"><input id="search" placeholder="Поиск по имени, адресу или тегу"><button id="add" class="primary">+ Добавить</button></div>
+    <div class="bar"><input id="search" placeholder="Поиск по имени, адресу или тегу"><button id="add" class="primary" data-ic="plus">Добавить</button></div>
     <div id="page"></div>
   </section>
   <section id="terms" hidden><div id="panes"></div>
-    <aside id="drawer"><div class="row"><h3>Сниппеты</h3><span class="grow"></span><button id="drawerClose" type="button" class="ghost">×</button></div><div id="drawerList"></div></aside>
+    <aside id="drawer"><div class="row"><h3>Сниппеты</h3><span class="grow"></span><button id="drawerClose" type="button" class="ghost ico" data-ic="x" title="Закрыть"></button></div><div id="drawerList"></div></aside>
   </section>
   <section id="sftp" hidden></section>
   <aside id="inspector"></aside>
@@ -44,6 +44,7 @@
 </form></dialog>
 <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
 <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="icons.js"></script>
 <script src="ui.js"></script>
 <script src="settings.js"></script>
 <script src="term.js"></script>
