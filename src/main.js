@@ -5,6 +5,9 @@ const net = require('net');
 const path = require('path');
 const crypto = require('crypto');
 const { Client, utils } = require('ssh2');
+let pty = null;
+try { pty = require('node-pty'); } catch {}
+const REPO = 'https://github.com/northlinng/quickterm';
 
 let win;
 const sessions = new Map(); // вкладки терминала
@@ -128,12 +131,49 @@ handle('ssh:open', async (sid, hostId, size) => {
   stream.on('close', () => conn.end());
   conn.on('close', () => { sessions.delete(sid); send('ssh:closed', sid); });
 });
-ipcMain.on('ssh:input', (_, sid, d) => sessions.get(sid)?.stream.write(d));
-ipcMain.on('ssh:resize', (_, sid, s) => sessions.get(sid)?.stream.setWindow(s.rows, s.cols, 0, 0));
-ipcMain.on('ssh:close', (_, sid) => { pending.delete(sid); sessions.get(sid)?.conn.end(); });
+ipcMain.on('ssh:input', (_, sid, d) => { const s = sessions.get(sid); (s?.pty || s?.stream)?.write(d); });
+ipcMain.on('ssh:resize', (_, sid, z) => {
+  const s = sessions.get(sid);
+  if (s?.pty) { try { s.pty.resize(z.cols, z.rows); } catch {} } else s?.stream.setWindow(z.rows, z.cols, 0, 0);
+});
+ipcMain.on('ssh:close', (_, sid) => {
+  pending.delete(sid);
+  const s = sessions.get(sid);
+  if (s?.pty) s.pty.kill(); else s?.conn.end();
+});
+
+// --- Локальный терминал (нужен node-pty) ---
+const shells = () => (process.platform === 'win32'
+  ? [['powershell.exe', 'PowerShell'], ['cmd.exe', 'Командная строка']]
+  : [[process.env.SHELL || '/bin/bash', 'Shell']]);
+handle('local:shells', shells);
+handle('local:open', (sid, shellPath, size) => {
+  if (!pty) throw new Error('Локальный терминал недоступен: модуль node-pty не собран. Выполни: npm run rebuild-pty');
+  if (!shells().some(([p]) => p === shellPath)) throw new Error('Неизвестная оболочка');
+  const p = pty.spawn(shellPath, [], { name: 'xterm-256color', cols: size.cols || 80, rows: size.rows || 24, cwd: os.homedir(), env: process.env });
+  sessions.set(sid, { pty: p });
+  p.onData((d) => send('ssh:data', sid, d));
+  p.onExit(() => { sessions.delete(sid); send('ssh:closed', sid); });
+});
+
+// --- О программе ---
+handle('app:open-url', (url) => {
+  if (url !== REPO && !url.startsWith(REPO + '/')) throw new Error('Ссылка не разрешена');
+  return shell.openExternal(url);
+});
+handle('app:update', async () => {
+  const r = await fetch('https://api.github.com/repos/northlinng/quickterm/releases/latest', { headers: { 'User-Agent': 'QuickTerm' } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('GitHub ответил ' + r.status);
+  const j = await r.json();
+  return { tag: j.tag_name, url: j.html_url };
+});
+handle('app:info', () => [`QuickTerm ${app.getVersion()}`, `Electron ${process.versions.electron}`, `Chromium ${process.versions.chrome}`,
+  `Node ${process.versions.node}`, `ОС ${os.type()} ${os.release()} ${os.arch()}`, `node-pty: ${pty ? 'есть' : 'нет'}`].join('\n'));
+app.on('before-quit', () => { for (const s of sessions.values()) { try { s.pty?.kill(); } catch {} } });
 handle('ssh:ping', (sid) => new Promise((ok) => {
   const s = sessions.get(sid);
-  if (!s) return ok(null);
+  if (!s?.conn) return ok(null);
   const start = Date.now();
   s.conn.exec('true', (e, ch) => {
     if (e) return ok(null);
@@ -271,7 +311,7 @@ handle('fs:copy', async (hostId, up, localDir, remoteDir, name) => {
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 900, minHeight: 560, backgroundColor: '#0b0e16', autoHideMenuBar: true,
+    width: 1280, height: 800, minWidth: 900, minHeight: 560, backgroundColor: '#0b0e16', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.removeMenu();
