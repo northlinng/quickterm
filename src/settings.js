@@ -144,7 +144,7 @@ function renderSettings() {
   $('#page').replaceChildren(el('h2', '', 'Настройки'), bar, body);
   const box = body.querySelector('.preview');
   if (!box) return;
-  previewTerm = new Terminal({ ...termOptions(), rows: 9, cols: 62, disableStdin: true, cursorInactiveStyle: prefs.cursor });
+  previewTerm = new Terminal({ ...termOptions(), rows: 10, cols: 62, disableStdin: true, cursorInactiveStyle: prefs.cursor });
   previewTerm.open(box);
   const A = (c, t) => `\x1b[${c}m${t}\x1b[0m`, P = `${A('1;32', 'northling@vps')}:${A('1;34', '~')}$ `;
   previewTerm.write([P + 'ls --color', `${A('1;34', 'backups')}  ${A('1;34', 'sites')}  ${A(33, 'nscan.sh')}  ${A(31, 'error.log')}`,
