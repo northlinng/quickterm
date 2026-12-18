@@ -1,0 +1,13 @@
+@import '../node_modules/@fontsource/inter/400.css';
+@import '../node_modules/@fontsource/inter/500.css';
+@import '../node_modules/@fontsource/inter/600.css';
+@import '../node_modules/@fontsource/jetbrains-mono/400.css';
+@import '../node_modules/@fontsource/jetbrains-mono/700.css';
+@import '../node_modules/@fontsource/fira-code/400.css';
+@import '../node_modules/@fontsource/fira-code/700.css';
+@import '../node_modules/@fontsource/cascadia-code/400.css';
+@import '../node_modules/@fontsource/cascadia-code/700.css';
+@import '../node_modules/@fontsource/geist-mono/400.css';
+@import '../node_modules/@fontsource/geist-mono/700.css';
+@font-face{font-family:Hack;font-weight:400;src:url('../node_modules/hack-font/build/web/fonts/hack-regular.woff2') format('woff2')}
+@font-face{font-family:Hack;font-weight:700;src:url('../node_modules/hack-font/build/web/fonts/hack-bold.woff2') format('woff2')}

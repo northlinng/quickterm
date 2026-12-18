@@ -7,6 +7,7 @@ const invoke = {
   rules: 'rules:list', saveRule: 'rules:save', removeRule: 'rules:remove',
   startTunnel: 'tunnel:start', stopTunnel: 'tunnel:stop',
   known: 'known:list', forget: 'known:remove', clipRead: 'clip:read', clipWrite: 'clip:write',
+  openUrl: 'app:open-url', checkUpdate: 'app:update', sysInfo: 'app:info', localShells: 'local:shells', openLocal: 'local:open',
   open: 'ssh:open', ping: 'ssh:ping',
   list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
 };
@@ -17,4 +18,4 @@ api.close = (s) => ipc.send('ssh:close', s);
 api.onData = (f) => ipc.on('ssh:data', (_, s, d) => f(s, d));
 api.onClosed = (f) => ipc.on('ssh:closed', (_, s) => f(s));
 api.onTunnel = (f) => ipc.on('tunnel:state', (_, id, on) => f(id, on));
-contextBridge.exposeInMainWorld('qt', api);
+contextBridge.exposeInMainWorld('quickterm', api);
