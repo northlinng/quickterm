@@ -18,7 +18,7 @@ const FONTS = {
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
 const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, scheme: 'Northling Midnight', font: 'JetBrains Mono',
-  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, paletteKey: 'KeyK' };
+  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, paletteKey: 'KeyK', syncServer: '' };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
 if (!SCHEMES[prefs.scheme]) prefs.scheme = DEFAULTS.scheme;
@@ -108,6 +108,55 @@ function sBehavior(b) {
     srow('Вставка правым кликом', chk('rightPaste'), 'Правый клик в терминале вставляет текст из буфера'),
     srow('Горячая клавиша палитры', sel('paletteKey', [['KeyK', 'Ctrl+K'], ['KeyP', 'Ctrl+P']]), 'Ctrl+K в bash и zsh стирает остаток строки, поэтому можно взять Ctrl+P'));
 }
+// div, а не label: клик по подписи не должен нажимать кнопку внутри
+function drow(label, control, hint) {
+  const r = el('div', 'srow'), l = el('div');
+  l.append(el('span', '', label));
+  if (hint) l.append(el('small', '', hint));
+  r.append(l, control);
+  return r;
+}
+function sSync(b) {
+  const out = el('div', 'syncout'), phraseIn = el('input');
+  phraseIn.placeholder = 'восемь слов через пробел или дефис';
+  phraseIn.autocomplete = 'off';
+  phraseIn.spellcheck = false;
+  const server = el('input');
+  server.placeholder = 'https://ntfy.sh';
+  server.value = prefs.syncServer || '';
+  server.onchange = () => setPref('syncServer', server.value.trim());
+
+  const sendBtn = button('Отправить', async () => {
+    out.replaceChildren();
+    status('Отправляю…');
+    const r = await qt.syncSend(prefs.syncServer);
+    if (!r) return status('Отменено');
+    const box = el('div', 'phrasebox');
+    box.append(el('code', 'phrase', r.phrase), button('Копировать', async () => { await qt.clipWrite(r.phrase); status('Фраза скопирована'); }, '', '', 'copy'));
+    out.append(el('h2', '', 'Твоя фраза'), box,
+      el('p', 'hint', 'Введи её на другом устройстве в этом же разделе. Фраза одноразовая: не пересылай её открыто и не используй повторно. Данные лежат на сервере несколько часов.'));
+    if (r.keyFileHosts) out.append(el('p', 'hint', `Хостов с ключом из файла: ${r.keyFileHosts}. Путь к файлу на другом устройстве не сработает, укажи им ключ из связки.`));
+    status('Готово, фраза создана');
+  }, 'primary', '', 'send');
+
+  const getBtn = button('Получить', async () => {
+    status('Ищу данные…');
+    const r = await qt.syncReceive(phraseIn.value, prefs.syncServer);
+    if (!r) return status('Отменено');
+    phraseIn.value = '';
+    await reload();
+    status(`Синхронизировано. Хостов: +${r.hosts.added}, обновлено ${r.hosts.updated}. Ключей: +${r.keys.added}`);
+  }, 'primary', '', 'download');
+  const getRow = el('div', 'row');
+  getRow.append(phraseIn, getBtn);
+  phraseIn.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); getBtn.click(); } };
+
+  b.append(
+    drow('Отправить на другое устройство', sendBtn, 'Хосты, ключи, сниппеты и туннели. Появится фраза из 8 слов'),
+    out,
+    drow('Получить с другого устройства', getRow, 'Введи фразу с первого устройства. Перед применением покажем, что изменится'),
+    drow('Сервер синхронизации', server, 'По умолчанию бесплатный ntfy.sh. Можно указать свой ntfy-сервер. Данные на нём всегда зашифрованы'));
+}
 function sAbout(b) {
   const c = el('div', 'about'), logo = el('div', 'big'), acts = el('div', 'row');
   logo.innerHTML = '<img class="for-light" src="logo-light.png" alt="quickterm"><img class="for-dark" src="logo-dark.png" alt="quickterm">';
@@ -138,9 +187,9 @@ function renderSettings() {
   previewTerm = null;
   state.sTab ||= 'appearance';
   const bar = el('div', 'stabs'), body = el('div', 'sbody');
-  bar.append(...[['appearance', 'Внешний вид'], ['terminal', 'Терминал'], ['behavior', 'Поведение'], ['about', 'О программе']]
+  bar.append(...[['appearance', 'Внешний вид'], ['terminal', 'Терминал'], ['behavior', 'Поведение'], ['sync', 'Синхронизация'], ['about', 'О программе']]
     .map(([k, t]) => button(t, () => { state.sTab = k; renderSettings(); }, k === state.sTab ? 'on' : '')));
-  ({ appearance: sAppearance, terminal: sTerminal, behavior: sBehavior, about: sAbout })[state.sTab](body);
+  ({ appearance: sAppearance, terminal: sTerminal, behavior: sBehavior, sync: sSync, about: sAbout })[state.sTab](body);
   $('#page').replaceChildren(el('h2', '', 'Настройки'), bar, body);
   const box = body.querySelector('.preview');
   if (!box) return;

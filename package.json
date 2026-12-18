@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "rebuild-pty": "electron-rebuild -f -w node-pty"
+    "rebuild-pty": "electron-rebuild -f -w node-pty",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@fontsource/cascadia-code": "^5.1.0",
