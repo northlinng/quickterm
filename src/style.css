@@ -113,3 +113,10 @@ nav button .ic{opacity:.85}
 .tab .x .ic{width:12px;height:12px}
 #palList small{display:flex;align-items:center}
 .toolbar button.ico,.tab .x.ico{padding:3px 9px}
+
+/* ===== синхронизация ===== */
+.phrasebox{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;background:var(--term-bg);border:1px solid var(--line);border-radius:calc(var(--r)*.8)}
+.phrase{font:600 16px var(--mono);color:var(--accent);word-break:break-word;user-select:text;line-height:1.5}
+.syncout{display:flex;flex-direction:column;gap:8px}.syncout h2{margin:6px 0 0}
+.srow .row input{flex:1;min-width:260px}.srow>input{min-width:260px}
+.srow .row{flex-wrap:nowrap}.srow .row input{min-width:200px}
