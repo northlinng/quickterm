@@ -5,6 +5,7 @@ const net = require('net');
 const path = require('path');
 const crypto = require('crypto');
 const { Client, utils } = require('ssh2');
+const sync = require('./sync');
 let pty = null;
 try { pty = require('node-pty'); } catch {}
 const REPO = 'https://github.com/northlinng/quickterm';
@@ -73,6 +74,36 @@ handle('known:list', () => load('known.json', {}));
 handle('known:remove', (id) => { const k = load('known.json', {}); delete k[id]; save('known.json', k); });
 handle('clip:read', () => clipboard.readText());
 handle('clip:write', (t) => clipboard.writeText(t));
+
+// --- Синхронизация по фразе (протокол: docs/SYNC.md) ---
+const STORES = { hosts: 'hosts.json', keys: 'keys.json', snippets: 'snippets.json', rules: 'tunnels.json', known: 'known.json' };
+const loadStore = () => ({ hosts: load(STORES.hosts, []), keys: load(STORES.keys, []), snippets: load(STORES.snippets, []), rules: load(STORES.rules, []), known: load(STORES.known, {}) });
+const saveStore = (s) => { for (const [k, f] of Object.entries(STORES)) save(f, s[k]); };
+const confirmSync = async (message, detail, yes) =>
+  (await dialog.showMessageBox(win, { type: 'question', buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, message, detail })).response === 1;
+
+handle('sync:send', async (server) => {
+  const transport = sync.ntfy(server || undefined);
+  const { bundle, counts, keyFileHosts } = sync.exportBundle(loadStore(), decrypt);
+  const detail = `Хостов: ${counts.hosts}, ключей: ${counts.keys}, сниппетов: ${counts.snippets}, правил: ${counts.rules}.\n\n` +
+    'Пароли и приватные ключи уйдут на сервер синхронизации в зашифрованном виде. Расшифровать их сможет только тот, кто знает фразу.';
+  if (!(await confirmSync('Отправить данные для синхронизации?', detail, 'Отправить'))) return null;
+  const { phrase } = await sync.send(bundle, transport);
+  return { phrase, counts, keyFileHosts };
+});
+handle('sync:receive', async (phrase, server) => {
+  const transport = sync.ntfy(server || undefined);
+  const bundle = await sync.receive(phrase, transport);
+  const local = loadStore();
+  const { store, report } = sync.applyBundle(bundle, local, encrypt);
+  const line = (n, r) => `${n}: новых ${r.added}, обновится ${r.updated}`;
+  const detail = [line('Хосты', report.hosts), line('Ключи', report.keys), line('Сниппеты', report.snippets), line('Правила', report.rules),
+    `Известные хосты: новых ${report.known.added}${report.known.conflicts ? `, с другим отпечатком (останутся ваши): ${report.known.conflicts}` : ''}`,
+    '\nЗаписи с тем же id будут заменены присланными. Ничего не удаляется.'].join('\n');
+  if (!(await confirmSync('Принять данные синхронизации?', detail, 'Принять'))) return null;
+  saveStore(store);
+  return report;
+});
 
 // --- Подключение ---
 function verify(h, key, accept) {
