@@ -1,5 +1,5 @@
 // Разделы, инспектор, палитра команд
-const COLORS = [['#7cc4ff', 'снежный'], ['#e8722c', 'оранжевый'], ['#c2457a', 'малиновый'], ['#d9a21c', 'жёлтый'], ['#2f9e74', 'зелёный'], ['#8a6ee0', 'фиолетовый']];
+const COLORS = [['#9ebefc', 'снежный'], ['#e8722c', 'оранжевый'], ['#c2457a', 'малиновый'], ['#d9a21c', 'жёлтый'], ['#2f9e74', 'зелёный'], ['#8a6ee0', 'фиолетовый']];
 const groupOf = (h) => h.group || 'Без группы';
 
 function showView(v) {
@@ -24,7 +24,7 @@ async function showPage(page = state.page) {
 
 function card(title, sub, color, icon, actions = []) {
   const c = el('div', 'card'), i = el('b', 'icon', icon), info = el('div', 'info'), acts = el('div', 'acts');
-  i.style.setProperty('--c', color || '#7cc4ff');
+  i.style.setProperty('--c', color || '#9ebefc');
   info.append(el('span', '', title), el('small', '', sub));
   acts.append(...actions.map(([t, fn, cls]) => button(t, fn, cls)));
   c.append(i, info, acts);
@@ -45,7 +45,7 @@ const PAGES = {
     state.hosts.forEach((h) => (groups[groupOf(h)] ||= []).push(h));
     if (!groups[state.group]) state.group = null;
     const groupCards = Object.entries(groups).map(([g, list]) => {
-      const c = card(g, 'Хостов: ' + list.length, '#7cc4ff', '▦');
+      const c = card(g, 'Хостов: ' + list.length, '#9ebefc', '▦');
       c.classList.toggle('on', state.group === g);
       c.onclick = () => { state.group = state.group === g ? null : g; PAGES.hosts(); state.group ? inspectGroup(g) : closeInspector(); };
       return c;
@@ -63,8 +63,8 @@ const PAGES = {
           ['Настройки', () => inspectHost(h)], ['Дублировать', () => duplicate(h)], ['Удалить', () => removeHost(h)]]);
         return c;
       });
-    $('#page').replaceChildren(...section('Группы', groupCards, 'Группы появятся вместе с хостами.'),
-      ...section('Хосты', hostCards, 'Пусто. Нажми «Добавить».'));
+    $('#page').replaceChildren(...section('Группы', groupCards, 'Группы появятся, как только добавишь хосты.'),
+      ...section('Хосты', hostCards, 'Здесь пока пусто. Нажми «Добавить», и начнём ✨'));
   },
   keys() {
     const cards = state.keys.map((k) => card(k.name, k.type, '#8a6ee0', '⚿', [
@@ -74,7 +74,7 @@ const PAGES = {
         if (await ask(`Удалить ключ «${k.name}»? Хостов с ним: ${used}`, [])) { await qt.removeKey(k.id); await showPage(); }
       }, 'danger'],
     ]));
-    $('#page').replaceChildren(...section('Ключи', cards, 'Нажми «Добавить»: создать ed25519 или импортировать.'),
+    $('#page').replaceChildren(...section('Ключи', cards, 'Нажми «Добавить»: создай новый ed25519 или импортируй свой ключ.'),
       el('p', 'hint', 'Чтобы вход по ключу заработал, добавь .pub на сервер в ~/.ssh/authorized_keys.'));
   },
   rules() {
@@ -93,7 +93,7 @@ const PAGES = {
       c.classList.toggle('live', r.active);
       return c;
     });
-    $('#page').replaceChildren(...section('Проброс портов', cards, 'Туннелей пока нет.'));
+    $('#page').replaceChildren(...section('Проброс портов', cards, 'Туннелей пока нет. Они пригодятся, чтобы достучаться до базы или веб-панели на сервере.'));
   },
   snips() {
     const cards = state.snippets.map((s, i) => card(s.title, s.cmd, '#d9a21c', '{}', [
@@ -101,7 +101,7 @@ const PAGES = {
       ['Изменить', () => editSnippet(i)],
       ['Удалить', async () => { await qt.saveSnippets(state.snippets.filter((_, j) => j !== i)); await showPage(); }, 'danger'],
     ]));
-    $('#page').replaceChildren(...section('Сниппеты', cards, 'Сохрани частые команды.'));
+    $('#page').replaceChildren(...section('Сниппеты', cards, 'Сохрани команды, которые набираешь чаще всего.'));
   },
   async known() {
     const cards = Object.entries(await qt.known()).map(([id, fp]) => card(id, fp, '#2f9e74', '✓',

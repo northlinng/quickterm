@@ -1,11 +1,11 @@
 // Настройки: хранятся в localStorage окна, применяются сразу
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const REPO_URL = 'https://github.com/northlinng/quickterm';
 const mk = (bg, fg, cur, sel, c) => ({ theme: { background: bg, foreground: fg, cursor: cur, selectionBackground: sel,
   black: c[0], red: c[1], green: c[2], yellow: c[3], blue: c[4], magenta: c[5], cyan: c[6], white: c[7],
   brightBlack: c[8], brightRed: c[9], brightGreen: c[10], brightYellow: c[11], brightBlue: c[12], brightMagenta: c[13], brightCyan: c[14], brightWhite: c[15] } });
 const SCHEMES = {
-  'Northling Midnight': mk('#0e121c', '#dbe7f5', '#bfe3ff', '#2c4a68', ['#1a2132', '#ff7b8a', '#8fd6a4', '#f0cf85', '#7cc4ff', '#c3a6ff', '#9ae3e6', '#dbe7f5', '#3b4660', '#ff9aa6', '#a9e8bc', '#f6dc9e', '#a5d8ff', '#d6c2ff', '#b8f0f2', '#ffffff']),
+  'Northling Midnight': mk('#10141f', '#dde6f7', '#9ebefc', '#2d3f66', ['#1a2132', '#ff7b8a', '#8fd6a4', '#f0cf85', '#7cc4ff', '#c3a6ff', '#9ae3e6', '#dbe7f5', '#3b4660', '#ff9aa6', '#a9e8bc', '#f6dc9e', '#a5d8ff', '#d6c2ff', '#b8f0f2', '#ffffff']),
   Dracula: mk('#282a36', '#f8f8f2', '#f8f8f2', '#44475a', ['#21222c', '#ff5555', '#50fa7b', '#f1fa8c', '#bd93f9', '#ff79c6', '#8be9fd', '#f8f8f2', '#6272a4', '#ff6e6e', '#69ff94', '#ffffa5', '#d6acff', '#ff92df', '#a4ffff', '#ffffff']),
   'Catppuccin Mocha': mk('#1e1e2e', '#cdd6f4', '#f5e0dc', '#45475a', ['#45475a', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#f5c2e7', '#94e2d5', '#bac2de', '#585b70', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#f5c2e7', '#94e2d5', '#a6adc8']),
   Nord: mk('#2e3440', '#d8dee9', '#d8dee9', '#434c5e', ['#3b4252', '#bf616a', '#a3be8c', '#ebcb8b', '#81a1c1', '#b48ead', '#88c0d0', '#e5e9f0', '#4c566a', '#bf616a', '#a3be8c', '#ebcb8b', '#81a1c1', '#b48ead', '#8fbcbb', '#eceff4']),
@@ -17,7 +17,7 @@ const FONTS = {
   'JetBrains Mono': '"JetBrains Mono"', 'Fira Code': '"Fira Code"', 'Cascadia Code': '"Cascadia Code"', Hack: 'Hack', 'Geist Mono': '"Geist Mono"',
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
-const DEFAULTS = { theme: 'dark', radius: 14, blur: 14, panelAlpha: 72, scheme: 'Northling Midnight', font: 'JetBrains Mono',
+const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, scheme: 'Northling Midnight', font: 'JetBrains Mono',
   fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, paletteKey: 'KeyK' };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
@@ -110,7 +110,7 @@ function sBehavior(b) {
 }
 function sAbout(b) {
   const c = el('div', 'about'), logo = el('div', 'big'), acts = el('div', 'row');
-  logo.innerHTML = '<img src="icon.png" alt=""><span><b>&gt;</b> quickterm<i>_</i></span>';
+  logo.innerHTML = '<img class="for-light" src="logo-light.png" alt="quickterm"><img class="for-dark" src="logo-dark.png" alt="quickterm">';
   acts.append(
     button('GitHub', () => qt.openUrl(REPO_URL), 'primary'),
     button('Проверить обновления', async () => {
