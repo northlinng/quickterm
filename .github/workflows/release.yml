@@ -12,6 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # версия сборки берётся из тега, чтобы имя установщика не расходилось с релизом
+      - run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+        shell: bash
       - run: npm install
       - run: npm run dist
       - uses: softprops/action-gh-release@v2
