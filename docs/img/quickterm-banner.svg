@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">QuickTerm</title>
+  <desc id="desc">A minimal blue terminal prompt mark and QuickTerm wordmark on a dark navy background.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9c5ff"/>
+      <stop offset="1" stop-color="#7e9dff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="340" rx="28" fill="#111827"/>
+  <path d="M820 0h380v340H700z" fill="#182342"/>
+  <path d="M1000 0h200v340H820z" fill="#1d2b52" opacity=".58"/>
+  <g fill="none" stroke="url(#blue)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 118l66 52-66 52"/>
+    <path d="M220 222h54"/>
+    <path d="M376 118l-66 52 66 52"/>
+  </g>
+  <text x="430" y="188" fill="#f3f6ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="76" font-weight="650" letter-spacing="-3">Quick<tspan fill="url(#blue)">Term</tspan></text>
+  <text x="435" y="238" fill="#aab7d4" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" letter-spacing=".3">SSH · SFTP · Windows</text>
+  <g transform="translate(930 104)" fill="none" stroke="#8eabff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".17">
+    <path d="M0 0l44 34-44 34M122 0L78 34l44 34M53 74h18"/>
+  </g>
+  <path d="M435 274h330" stroke="#829eff" stroke-width="2" opacity=".28"/>
+  <circle cx="792" cy="274" r="4" fill="#9ebefc" opacity=".75"/>
+</svg>
