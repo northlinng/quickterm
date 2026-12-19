@@ -50,6 +50,42 @@ function ask(title, fields) {
     () => ok(d.returnValue === 'ok' ? values(d.querySelector('form')) : null), { once: true }));
 }
 
+// Окна-вопросы от главного процесса (подтверждение синхронизации, отпечаток сервера и т.д.)
+const dlgQueue = [];
+let dlgBusy = false;
+function nextDialog() {
+  if (dlgBusy || !dlgQueue.length) return;
+  dlgBusy = true;
+  const [id, o] = dlgQueue.shift();
+  const d = $('#msg');
+  d.dataset.kind = o.kind || 'question';
+  d.querySelector('.mico').textContent = { danger: '!', warning: '!', question: '?' }[o.kind] || '?';
+  d.querySelector('h3').textContent = o.message || '';
+  const det = d.querySelector('.mdet');
+  det.textContent = o.detail || '';
+  det.hidden = !o.detail;
+  let answer = o.cancelId ?? 0;
+  const row = d.querySelector('.mbtn');
+  row.replaceChildren(...o.buttons.map((t, n) => {
+    const b = button(t, () => { answer = n; d.close(); }, n === o.cancelId ? '' : (o.kind === 'danger' ? 'danger' : 'primary'));
+    return b;
+  }));
+  d.addEventListener('close', () => { qt.dialogAnswer(id, answer); dlgBusy = false; nextDialog(); }, { once: true });
+  d.showModal();
+}
+qt.onDialog((id, o) => { dlgQueue.push([id, o]); nextDialog(); });
+
+// Кнопки окна (Windows, окно без системной рамки)
+if (qt.platform === 'win32') {
+  $('#wc').hidden = false;
+  $('#wMin').onclick = () => qt.winMin();
+  $('#wMax').onclick = () => qt.winMax();
+  $('#wClose').onclick = () => qt.winClose();
+  const mark = (v) => document.documentElement.classList.toggle('maxed', !!v);
+  qt.onMaximized(mark);
+  qt.winState().then(mark);
+}
+
 function menu(e, items) {
   e.preventDefault();
   e.stopPropagation();

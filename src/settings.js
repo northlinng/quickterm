@@ -41,7 +41,6 @@ function applyPrefs() {
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.anim = prefs.animations ? 'on' : 'off';
   root.classList.toggle('nav-min', !!prefs.navCollapsed);
-  qt.titlebar(dark).catch(() => {});
   root.style.setProperty('--r', prefs.radius + 'px');
   root.style.setProperty('--blur', prefs.blur + 'px');
   root.style.setProperty('--glassp', prefs.panelAlpha + '%');
