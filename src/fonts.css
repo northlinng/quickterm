@@ -15,3 +15,4 @@
 @import '../node_modules/@fontsource/nunito/800.css';
 @font-face{font-family:Hack;font-weight:400;src:url('../node_modules/hack-font/build/web/fonts/hack-regular.woff2') format('woff2')}
 @font-face{font-family:Hack;font-weight:700;src:url('../node_modules/hack-font/build/web/fonts/hack-bold.woff2') format('woff2')}
+@font-face{font-family:'Symbols Nerd Font Mono';font-weight:400;font-display:block;src:url('fonts/SymbolsNerdFontMono-Regular.woff2') format('woff2')}

@@ -9,6 +9,7 @@ const invoke = {
   syncSend: 'sync:send', syncReceive: 'sync:receive',
   known: 'known:list', forget: 'known:remove', clipRead: 'clip:read', clipWrite: 'clip:write',
   openUrl: 'app:open-url', checkUpdate: 'app:update', sysInfo: 'app:info', localShells: 'local:shells', openLocal: 'local:open',
+  titlebar: 'win:titlebar',
   open: 'ssh:open', ping: 'ssh:ping',
   list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
 };
@@ -20,4 +21,5 @@ api.onData = (f) => ipc.on('ssh:data', (_, s, d) => f(s, d));
 api.onClosed = (f) => ipc.on('ssh:closed', (_, s) => f(s));
 api.onHosts = (f) => ipc.on('hosts:changed', () => f());
 api.onTunnel = (f) => ipc.on('tunnel:state', (_, id, on) => f(id, on));
+api.platform = process.platform;
 contextBridge.exposeInMainWorld('quickterm', api);

@@ -1,5 +1,6 @@
 // Общие помощники и состояние
 const qt = window.quickterm;
+if (qt.platform === 'win32') document.documentElement.classList.add('frameless');
 const $ = (s) => document.querySelector(s);
 function el(tag, cls, text) {
   return Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' });
