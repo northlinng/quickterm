@@ -14,17 +14,11 @@ async function copySelection(term) {
   if (term.getSelection()) await qt.clipWrite(term.getSelection());
 }
 
-// Юникод 11 (ширина эмодзи и CJK) и WebGL: он рисует линии рамок и символы powerline сам, без шрифта, и работает быстрее.
-// Если WebGL недоступен или потерян контекст, терминал остаётся на обычном DOM-рендере
+// Юникод 11 (ширина эмодзи и CJK) и Canvas-рендер: он рисует линии рамок и символы powerline сам, сплошными, без шрифта.
+// WebGL не берём: при масштабе экрана выше 100% (обычное дело на Windows) он в проверках рисовал почти пустой экран, а Canvas везде работает
 function enhance(term) {
   try { term.loadAddon(new Unicode11Addon.Unicode11Addon()); term.unicode.activeVersion = '11'; } catch {}
-  // WebGL, а если не вышло (старая видеокарта, потерян контекст), Canvas: оба рисуют рамки и powerline сами, сплошными линиями
-  const canvas = () => { try { term.loadAddon(new CanvasAddon.CanvasAddon()); } catch {} };
-  try {
-    const gl = new WebglAddon.WebglAddon();
-    gl.onContextLoss(() => { gl.dispose(); canvas(); });
-    term.loadAddon(gl);
-  } catch { canvas(); }
+  try { term.loadAddon(new CanvasAddon.CanvasAddon()); } catch {}
 }
 
 async function openSession(h) {

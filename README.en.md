@@ -1,0 +1,96 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/logo-dark.png">
+  <img src="src/logo-light.png" alt="quickterm" width="420">
+</picture>
+
+**A free, open-source SSH and SFTP client for Windows.**
+No subscriptions, no accounts, no paid tiers.
+
+[![Release](https://img.shields.io/github/v/release/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/northlinng/quickterm/total?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/northlinng/quickterm/ci.yml?branch=main&style=flat-square&label=tests&labelColor=141a28)](https://github.com/northlinng/quickterm/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%2B-9ebefc?style=flat-square&labelColor=141a28)
+
+[Русский](README.md) · **English**
+
+[**Download**](https://github.com/northlinng/quickterm/releases/latest) · [Features](#features) · [Sync](#sync-without-accounts) · [Security](#security) · [Build from source](#build-from-source)
+
+<br>
+
+<img src="docs/img/hosts.png" alt="QuickTerm host list" width="880">
+
+</div>
+
+> The interface is currently in Russian. The app itself is fully usable without it, and translations are welcome.
+
+## Why
+Termius-level comfort without a subscription or a cloud. QuickTerm keeps everything on your machine, encrypts secrets with Windows, and moves data between devices with a short phrase, with no servers or accounts of its own.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/terminal.png" alt="Terminal with zsh and powerline"><br><sub><b>Built for zsh.</b> Powerline, Nerd Font, seamless box drawing, Unicode 11.</sub></td>
+<td width="50%"><img src="docs/img/connect.png" alt="Connection screen"><br><sub><b>Connection screen</b> with a readable error and a retry button.</sub></td>
+</tr>
+</table>
+
+## Features
+
+**Connections**
+- Hosts, groups, tags, custom card color, startup snippet after login
+- The server OS is detected automatically: its logo and color appear on the card
+- Click a card to connect; SFTP and Edit appear on hover
+- Host key verification with a warning when it changes
+
+**Terminal**
+- Tabs, split panes, broadcast input, local shell
+- Proper zsh rendering: powerline and Nerd Font icons, gap-free box drawing, emoji and CJK
+- 7 color schemes, 6 fonts, adjustable rounding and opacity
+
+**Files and network**
+- Two-pane SFTP with file and folder copy
+- Local and remote port forwarding (bound to 127.0.0.1 only)
+- Snippets, command palette (`Ctrl+K`), context menus
+
+**Keys**
+- Key store: generate ed25519 or import your own
+
+**Interface**
+- Dark, light and system themes, custom title bar, collapsible sidebar (`Ctrl+B`)
+- Smooth animations, which can be turned off in settings
+
+## Sync without accounts
+Press "Send" on one device, get a phrase of 8 words, type it on another, and your hosts, keys, snippets and tunnels appear there.
+
+- Data is encrypted on the device (AES-256-GCM) with a key derived from the phrase
+- Transport: free [ntfy.sh](https://ntfy.sh), or point it at your own server
+- You confirm before sending and before applying; nothing gets deleted
+- The protocol is documented in [docs/SYNC.md](docs/SYNC.md) and covered by tests
+
+## Security
+- Passwords and key passphrases are encrypted with Windows DPAPI (`safeStorage`) and are not passed to the UI process
+- No telemetry. Network requests besides SSH: a GitHub request when you press "Check for updates", and ntfy during sync
+- Details and how to report a vulnerability: [SECURITY.md](SECURITY.md)
+
+## Install
+1. Download `QuickTerm-Setup-<version>.exe` (installer) or `QuickTerm-Portable` (no install) from [Releases](https://github.com/northlinng/quickterm/releases/latest).
+2. Builds are not code-signed yet, so SmartScreen may warn you: click "More info", then "Run anyway". The source is open, so you can build it yourself.
+
+## Build from source
+Requires Node.js LTS.
+
+    npm install
+    npm start
+
+Tests: `npm test`. Installer: `npm run dist` (output in `dist/`). Releases are built automatically when a `v*` tag is pushed.
+If the local terminal fails to start: `npm run rebuild-pty`.
+
+## Roadmap
+SOCKS proxy, code signing and auto-update. Not planned yet: AI commands, serial, terminal ligatures. Ideas and bugs: [Issues](https://github.com/northlinng/quickterm/issues). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). History: [CHANGELOG.md](CHANGELOG.md).
+
+<div align="center">
+<br>
+<sub>MIT · made with love for terminals · <code>&gt;_&lt;</code></sub>
+</div>
