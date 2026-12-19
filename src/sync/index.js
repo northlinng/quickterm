@@ -153,7 +153,7 @@ async function receive(phrase, transport, { tries = 3, delayMs = 2000 } = {}) {
 
 // --- Хранилище <-> пакет ---
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined && o[k] !== null).map((k) => [k, o[k]]));
-const HOST_FIELDS = ['id', 'name', 'host', 'port', 'user', 'keyId', 'startSnippet', 'color', 'group', 'tags'];
+const HOST_FIELDS = ['id', 'name', 'host', 'port', 'user', 'keyId', 'startSnippet', 'os', 'color', 'group', 'tags'];
 const KEY_FIELDS = ['id', 'name', 'type', 'pub'];
 const RULE_FIELDS = ['id', 'name', 'hostId', 'type', 'srcPort', 'dstHost', 'dstPort'];
 
