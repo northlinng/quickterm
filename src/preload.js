@@ -18,5 +18,6 @@ api.resize = (s, z) => ipc.send('ssh:resize', s, z);
 api.close = (s) => ipc.send('ssh:close', s);
 api.onData = (f) => ipc.on('ssh:data', (_, s, d) => f(s, d));
 api.onClosed = (f) => ipc.on('ssh:closed', (_, s) => f(s));
+api.onHosts = (f) => ipc.on('hosts:changed', () => f());
 api.onTunnel = (f) => ipc.on('tunnel:state', (_, id, on) => f(id, on));
 contextBridge.exposeInMainWorld('quickterm', api);

@@ -39,6 +39,7 @@ async function openSession(h) {
     button('', () => toggleDrawer(sid), '', 'Сниппеты', 'code'),
     button('', () => closeSession(sid), '', 'Закрыть панель', 'x'));
   node.append(bar, screen);
+  if (!h.local) t.veil = veil(node, h);
   node.oncontextmenu = (e) => { if (!prefs.rightPaste) return; e.preventDefault(); run(async () => term.paste(await qt.clipRead())); };
   node.onmousedown = () => { if (active !== sid) { active = sid; layout(); } };
   $('#panes').append(node);
@@ -71,12 +72,36 @@ async function start(sid) {
     await (h.local ? qt.openLocal(sid, h.shell, size) : qt.open(sid, h.id, size));
     if (!tabs.has(sid)) return;
     t.online = true;
+    t.veil?.done();
     status(h.local ? `Локальный терминал: ${h.name}` : `Подключено: ${h.user}@${h.host}`);
     const snip = state.snippets.find((s) => s.title === h.startSnippet);
     if (snip) qt.input(sid, snip.cmd + '\r');
     layout();
     ping();
-  } catch (e) { fail(e); t.term.writeln('\r\nНе удалось подключиться: ' + e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); }
+  } catch (e) {
+    const msg = e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+    fail(e);
+    t.term.writeln('\r\nНе удалось подключиться: ' + msg);
+    if (t.veil) t.veil.fail(msg, () => reconnect(sid), () => closeSession(sid));
+  }
+}
+
+// Экран подключения поверх терминала: анимированный ">_<", на успехе растворяется, на ошибке показывает причину
+function veil(node, h) {
+  const v = el('div', 'veil'), mk = el('div', 'mk'), msg = el('div', 'vmsg'), sub = el('small', '', `${h.user}@${h.host}${h.port && +h.port !== 22 ? ':' + h.port : ''}`), act = el('div', 'row');
+  mk.innerHTML = '<b>&gt;</b><i>_</i><b>&lt;</b>';
+  msg.textContent = 'Подключаюсь…';
+  v.append(mk, msg, sub, el('div', 'vbar'), act);
+  node.append(v);
+  return {
+    done() { v.classList.add('ok'); msg.textContent = 'Готово'; setTimeout(() => v.remove(), 650); },
+    fail(text, retry, close) {
+      v.classList.add('err');
+      msg.textContent = 'Не удалось подключиться';
+      sub.textContent = text;
+      act.replaceChildren(button('Повторить', retry, 'primary', '', 'refresh'), button('Закрыть', close, '', '', 'x'));
+    },
+  };
 }
 
 async function reconnect(sid) {

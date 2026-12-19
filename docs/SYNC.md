@@ -53,7 +53,7 @@ AES-256-GCM, случайный nonce 12 байт, AAD = `"quickterm-sync-v1"` (
 ```json
 {
   "v": 1, "created": 1766000000000,
-  "hosts":    [{ "id", "name", "host", "port", "user", "password", "keyId", "startSnippet", "color", "group", "tags" }],
+  "hosts":    [{ "id", "name", "host", "port", "user", "password", "keyId", "startSnippet", "os", "color", "group", "tags" }],
   "keys":     [{ "id", "name", "type", "pub", "private", "passphrase" }],
   "snippets": [{ "title", "cmd" }],
   "rules":    [{ "id", "name", "hostId", "type", "srcPort", "dstHost", "dstPort" }],
