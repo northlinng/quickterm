@@ -1,12 +1,10 @@
-"""Рисует иконку приложения «>_<» на тёмном фоне и раскладывает по проектам.
+"""Делает иконку приложения: знак «>_<» из логотипа на тёмном фоне и раскладывает по проектам.
 
 Запуск из корня репозитория: python3 tools/make-icons.py
 Нужен Pillow (pip install pillow). Результат:
   build/icon-1024.png, build/icon.png, build/icon.ico  (Windows, скруглённые углы)
   src/icon.png                                          (иконка окна)
-  ios/QuickTerm/Assets.xcassets/AppIcon.appiconset      (iOS: квадрат без прозрачности, углы скруглит система)
 """
-import json
 import os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -14,6 +12,7 @@ S = 4096                      # рисуем крупно и уменьшаем:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACCENT = (158, 190, 252)      # тот же голубой, что у логотипа в приложении
 VIOLET = (138, 110, 224)
+LOGO_BLUE = (151, 184, 250)   # цвет знака в src/logo-dark.png
 
 
 def lerp(a, b, t):
@@ -38,21 +37,22 @@ def background():
 
 
 def mark_mask():
-    # Три знака ">_<" со скруглёнными концами. Координаты заданы для холста 1024
-    k = S / 1024
-    w = 86 * k
+    # Знак ">_<" берём прямо из логотипа (src/logo-dark.png), чтобы иконка совпадала с ним до пикселя.
+    # Логотип маленький, поэтому альфу увеличиваем, размываем и снова режем по порогу: края получаются гладкими
+    import numpy as np
+    logo = Image.open(os.path.join(ROOT, "src/logo-dark.png")).convert("RGBA")
+    mark = logo.crop((0, 0, 230, logo.height))
+    box = mark.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+    mark = mark.crop(box)
+    k = 8
+    a = mark.getchannel("A").resize((mark.width * k, mark.height * k), Image.LANCZOS).filter(ImageFilter.GaussianBlur(k * 0.9))
+    arr = np.asarray(a, dtype=np.float32) / 255
+    arr = np.clip((arr - 0.5) * 6 + 0.5, 0, 1)            # резкий, но сглаженный край
+    a = Image.fromarray((arr * 255).astype("uint8"))
+    width = int(S * 0.62)
+    a = a.resize((width, int(width * a.height / a.width)), Image.LANCZOS)
     m = Image.new("L", (S, S), 0)
-    d = ImageDraw.Draw(m)
-
-    def line(points):
-        pts = [(x * k, y * k) for x, y in points]
-        d.line(pts, fill=255, width=int(w), joint="curve")
-        for x, y in pts:
-            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=255)
-
-    line([(222, 372), (362, 512), (222, 652)])   # >
-    line([(436, 664), (588, 664)])               # _
-    line([(802, 372), (662, 512), (802, 652)])   # <
+    m.paste(a, ((S - a.width) // 2, (S - a.height) // 2))
     return m
 
 
@@ -63,13 +63,8 @@ def compose():
     halo = Image.new("RGBA", (S, S), ACCENT + (0,))
     halo.putalpha(mask.filter(ImageFilter.GaussianBlur(S * 0.03)).point(lambda v: int(v * 0.55)))
     bg = Image.alpha_composite(bg, halo)
-    # сами знаки: градиент от голубого к сиреневому
-    grad = Image.new("RGB", (256, 256))
-    gp = grad.load()
-    for y in range(256):
-        for x in range(256):
-            gp[x, y] = lerp((190, 214, 255), (158, 170, 250), (x + y) / 510)
-    grad = grad.resize((S, S), Image.BICUBIC).convert("RGBA")
+    # цвет знака, как в логотипе
+    grad = Image.new("RGBA", (S, S), LOGO_BLUE + (255,))
     grad.putalpha(mask)
     return Image.alpha_composite(bg, grad)
 
@@ -99,13 +94,4 @@ win.resize((256, 256), Image.LANCZOS).save(
     os.path.join(ROOT, "build/icon.ico"),
     sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
-# iOS: без прозрачности, систему скруглит сама
-ios_dir = os.path.join(ROOT, "ios/QuickTerm/Assets.xcassets/AppIcon.appiconset")
-os.makedirs(ios_dir, exist_ok=True)
-full.convert("RGB").resize((1024, 1024), Image.LANCZOS).save(os.path.join(ios_dir, "AppIcon.png"))
-with open(os.path.join(ios_dir, "Contents.json"), "w", encoding="utf-8") as f:
-    json.dump({"images": [{"filename": "AppIcon.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}],
-               "info": {"author": "xcode", "version": 1}}, f, indent=2)
-with open(os.path.join(ROOT, "ios/QuickTerm/Assets.xcassets/Contents.json"), "w", encoding="utf-8") as f:
-    json.dump({"info": {"author": "xcode", "version": 1}}, f, indent=2)
 print("готово")
