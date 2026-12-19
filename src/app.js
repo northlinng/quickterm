@@ -13,30 +13,54 @@ function showView(v) {
   if (v === 'sftp') { fillServers(); listDir('local'); listDir('remote'); }
 }
 
+const TITLES = { hosts: 'Хосты', keys: 'Ключи', rules: 'Проброс портов', snips: 'Сниппеты', known: 'Известные хосты', settings: 'Настройки' };
 async function showPage(page = state.page) {
+  const changed = state.page !== page || !$('#page').dataset.shown;
   state.page = page;
+  $('#pageTitle').textContent = TITLES[page];
   await run(reload);
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.page === page));
   $('#search').hidden = page !== 'hosts';
   $('#add').hidden = page === 'known' || page === 'settings';
   await run(PAGES[page]);
+  $('#page').dataset.shown = '1';
+  if (changed) enter($('#page'));
+}
+// Анимация появления только при смене раздела, а не при каждой перерисовке (поиск, правки)
+function enter(box) {
+  box.classList.remove('enter');
+  void box.offsetWidth;
+  box.classList.add('enter');
+  clearTimeout(enter.t);
+  enter.t = setTimeout(() => box.classList.remove('enter'), 900);
 }
 
-function card(title, sub, color, icon, actions = []) {
-  const c = el('div', 'card'), i = el('b', 'icon', ICONS[icon] ? '' : icon), info = el('div', 'info'), acts = el('div', 'acts');
-  if (ICONS[icon]) i.append(ic(icon));
+const OS_NAMES = { ubuntu: 'Ubuntu', debian: 'Debian', arch: 'Arch Linux', fedora: 'Fedora', centos: 'CentOS', alpine: 'Alpine', rhel: 'RHEL', rocky: 'Rocky Linux',
+  almalinux: 'AlmaLinux', opensuse: 'openSUSE', 'opensuse-leap': 'openSUSE', 'opensuse-tumbleweed': 'openSUSE', sles: 'SLES', kali: 'Kali', raspbian: 'Raspbian', linuxmint: 'Linux Mint',
+  macos: 'macOS', darwin: 'macOS', freebsd: 'FreeBSD', openbsd: 'OpenBSD', windows: 'Windows', linux: 'Linux', nixos: 'NixOS', gentoo: 'Gentoo', amzn: 'Amazon Linux', openwrt: 'OpenWrt' };
+
+// opts.foot: нижняя строка карточки (подпись, на наведении заменяется кнопками). Без неё кнопки стоят справа в строке
+function card(title, sub, color, icon, actions = [], opts = {}) {
+  const c = el('div', 'card'), i = el('b', 'icon', ICONS[icon] || opts.osIcon ? '' : icon), info = el('div', 'info'), acts = el('div', 'acts');
+  if (opts.osIcon) { i.append(opts.osIcon); i.classList.add('os'); } else if (ICONS[icon]) i.append(ic(icon));
   i.style.setProperty('--c', color || '#9ebefc');
   info.append(el('span', '', title), el('small', '', sub));
-  const compact = actions.length > 2; // три и больше кнопок: только иконки, подпись в подсказке
-  acts.append(...actions.map(([t, fn, cls, icon]) => (compact && icon ? button('', fn, cls, t, icon) : button(t, fn, cls, '', icon))));
-  c.append(i, info, acts);
+  const stacked = opts.foot !== undefined;
+  acts.append(...actions.map(([t, fn, cls, icon]) => (!stacked && icon ? button('', fn, cls, t, icon) : button(t, fn, cls, '', icon))));
+  if (stacked) {
+    c.classList.add('stacked');
+    const foot = el('div', 'foot');
+    foot.append(el('span', 'meta', opts.foot), acts);
+    c.append(i, info, foot);
+  } else c.append(i, info, acts);
   return c;
 }
 const section = (title, cards, empty) => {
   const grid = el('div', 'grid');
+  cards.forEach((c, n) => c.style.setProperty('--i', Math.min(n, 14)));
   grid.append(...cards);
   if (!cards.length) grid.append(el('p', 'hint', empty));
-  return [el('h2', '', title), grid];
+  return title ? [el('h2', '', title), grid] : [grid];
 };
 
 const PAGES = {
@@ -56,9 +80,10 @@ const PAGES = {
       .filter((h) => (!state.group || groupOf(h) === state.group)
         && `${h.name} ${h.user}@${h.host} ${h.tags || ''}`.toLowerCase().includes(q))
       .map((h) => {
-        const tags = h.tags ? ' · ' + h.tags : '';
-        const c = card(h.name, `${h.user}@${h.host}${tags}`, h.color, h.name[0].toUpperCase(),
-          [['SSH', () => openSession(h), 'primary', 'terminal'], ['SFTP', () => openSftp(h.id), '', 'folder']]);
+        const oi = h.os && osIcon(h.os);
+        const foot = [OS_NAMES[h.os] || '', h.tags || ''].filter(Boolean).join(' · ') || ' ';
+        const c = card(h.name, `${h.user}@${h.host}${h.port && +h.port !== 22 ? ':' + h.port : ''}`, h.color, h.name[0].toUpperCase(),
+          [['SSH', () => openSession(h), 'primary', 'terminal'], ['SFTP', () => openSftp(h.id), '', 'folder']], { foot, osIcon: oi || null });
         c.onclick = () => inspectHost(h);
         c.ondblclick = () => run(() => openSession(h));
         c.oncontextmenu = (e) => menu(e, [['Подключиться', () => openSession(h)], ['SFTP', () => openSftp(h.id)],
@@ -76,7 +101,7 @@ const PAGES = {
         if (await ask(`Удалить ключ «${k.name}»? Хостов с ним: ${used}`, [])) { await qt.removeKey(k.id); await showPage(); }
       }, 'danger', 'trash'],
     ]));
-    $('#page').replaceChildren(...section('Ключи', cards, 'Нажми «Добавить»: создай новый ed25519 или импортируй свой ключ.'),
+    $('#page').replaceChildren(...section('', cards, 'Нажми «Добавить»: создай новый ed25519 или импортируй свой ключ.'),
       el('p', 'hint', 'Чтобы вход по ключу заработал, добавь .pub на сервер в ~/.ssh/authorized_keys.'));
   },
   rules() {
@@ -95,7 +120,7 @@ const PAGES = {
       c.classList.toggle('live', r.active);
       return c;
     });
-    $('#page').replaceChildren(...section('Проброс портов', cards, 'Туннелей пока нет. Они пригодятся, чтобы достучаться до базы или веб-панели на сервере.'));
+    $('#page').replaceChildren(...section('', cards, 'Туннелей пока нет. Они пригодятся, чтобы достучаться до базы или веб-панели на сервере.'));
   },
   snips() {
     const cards = state.snippets.map((s, i) => card(s.title, s.cmd, '#d9a21c', 'code', [
@@ -103,12 +128,12 @@ const PAGES = {
       ['Изменить', () => editSnippet(i), '', 'pencil'],
       ['Удалить', async () => { await qt.saveSnippets(state.snippets.filter((_, j) => j !== i)); await showPage(); }, 'danger', 'trash'],
     ]));
-    $('#page').replaceChildren(...section('Сниппеты', cards, 'Сохрани команды, которые набираешь чаще всего.'));
+    $('#page').replaceChildren(...section('', cards, 'Сохрани команды, которые набираешь чаще всего.'));
   },
   async known() {
     const cards = Object.entries(await qt.known()).map(([id, fp]) => card(id, fp, '#2f9e74', 'shield',
       [['Забыть', async () => { await qt.forget(id); await showPage(); }, 'danger', 'trash']]));
-    $('#page').replaceChildren(...section('Известные хосты', cards, 'Появятся после первого подключения.'));
+    $('#page').replaceChildren(...section('', cards, 'Появятся после первого подключения.'));
   },
 };
 
@@ -279,6 +304,7 @@ qt.onClosed((sid) => {
   t.term.writeln('\r\n[соединение закрыто]');
   layout();
 });
+qt.onHosts(() => run(async () => { await reload(); if (state.view === 'vault' && state.page === 'hosts') PAGES.hosts(); }));
 qt.onTunnel(() => run(async () => { await reload(); if (state.view === 'vault' && state.page === 'rules') PAGES.rules(); }));
 matchMedia('(prefers-color-scheme: dark)').onchange = () => prefs.theme === 'system' && applyPrefs();
 applyPrefs();

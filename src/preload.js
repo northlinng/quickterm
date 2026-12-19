@@ -6,6 +6,7 @@ const invoke = {
   snippets: 'snip:list', saveSnippets: 'snip:save',
   rules: 'rules:list', saveRule: 'rules:save', removeRule: 'rules:remove',
   startTunnel: 'tunnel:start', stopTunnel: 'tunnel:stop',
+  syncSend: 'sync:send', syncReceive: 'sync:receive',
   known: 'known:list', forget: 'known:remove', clipRead: 'clip:read', clipWrite: 'clip:write',
   openUrl: 'app:open-url', checkUpdate: 'app:update', sysInfo: 'app:info', localShells: 'local:shells', openLocal: 'local:open',
   open: 'ssh:open', ping: 'ssh:ping',
@@ -17,5 +18,6 @@ api.resize = (s, z) => ipc.send('ssh:resize', s, z);
 api.close = (s) => ipc.send('ssh:close', s);
 api.onData = (f) => ipc.on('ssh:data', (_, s, d) => f(s, d));
 api.onClosed = (f) => ipc.on('ssh:closed', (_, s) => f(s));
+api.onHosts = (f) => ipc.on('hosts:changed', () => f());
 api.onTunnel = (f) => ipc.on('tunnel:state', (_, id, on) => f(id, on));
 contextBridge.exposeInMainWorld('quickterm', api);
