@@ -1,81 +1,100 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="src/logo-dark.png">
-  <img src="src/logo-light.png" alt="quickterm" width="420">
-</picture>
+<img src="docs/img/quickterm-banner.svg" alt="QuickTerm — SSH и SFTP для Windows" width="100%">
 
-**Бесплатный опенсорсный SSH и SFTP клиент для Windows.**
-Без подписок, аккаунтов и платных функций.
+**Бесплатный SSH- и SFTP-клиент для Windows.**
+Удобный терминал, локальное хранение данных и синхронизация без аккаунта.
 
-[![Релиз](https://img.shields.io/github/v/release/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases/latest)
-[![Скачивания](https://img.shields.io/github/downloads/northlinng/quickterm/total?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases)
-![Windows](https://img.shields.io/badge/Windows-10%2B-9ebefc?style=flat-square&labelColor=141a28)
-![Electron](https://img.shields.io/badge/Electron-xterm.js%20%2B%20ssh2-9ebefc?style=flat-square&labelColor=141a28)
+[![Последний релиз](https://img.shields.io/github/v/release/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases/latest)
+[![Загрузки](https://img.shields.io/github/downloads/northlinng/quickterm/total?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases)
+![Windows 10+](https://img.shields.io/badge/Windows-10%2B-9ebefc?style=flat-square&labelColor=141a28)
+![Electron](https://img.shields.io/badge/Electron-33-9ebefc?style=flat-square&labelColor=141a28)
+![License](https://img.shields.io/badge/license-MIT-9ebefc?style=flat-square&labelColor=141a28)
 
-[**Скачать**](https://github.com/northlinng/quickterm/releases/latest) · [Что умеет](#что-умеет) · [Синхронизация](docs/SYNC.md) · [Запуск из исходников](#запуск-из-исходников)
-
-<br>
-
-<img src="docs/img/hosts.png" alt="Список хостов QuickTerm" width="860">
+[**Скачать QuickTerm**](https://github.com/northlinng/quickterm/releases/latest) · [Возможности](#возможности) · [Синхронизация](docs/SYNC.md) · [Разработка](#запуск-из-исходников)
 
 </div>
 
-## Зачем
-Хочется Termius-подобного удобства, но без подписки и облака. QuickTerm хранит всё у тебя на компьютере, секреты шифрует средствами Windows, а между устройствами данные переносит по короткой фразе, без своих серверов.
+---
 
-## Что умеет
+## Интерфейс
 
-**Подключения**
-- Хосты, группы, теги и цветные метки, стартовый сниппет после входа
-- ОС сервера определяется сама, и на карточке хоста появляется её логотип
-- Анимация подключения, понятная ошибка с кнопкой «Повторить»
-- Проверка ключа сервера, предупреждение при его смене
+![Список подключений QuickTerm](docs/img/hosts.png)
 
-**Работа**
-- Терминал с вкладками, сплитом и вводом сразу во все окна, локальный терминал
-- SFTP в две панели, копирование файлов и папок
-- Проброс портов Local и Remote (слушают только 127.0.0.1)
-- Сниппеты, палитра команд (Ctrl+K), контекстные меню
+## Возможности
 
-**Ключи и безопасность**
-- Связка ключей: генерация ed25519 и импорт своих
-- Пароли и ключи шифруются через Windows DPAPI и не покидают основной процесс
+| Подключения | Терминал и файлы |
+| --- | --- |
+| Хосты, группы, теги и цветные метки | Вкладки, разделение терминала и локальная консоль |
+| Автоматическое определение ОС сервера | SFTP с двумя панелями |
+| Проверка ключа сервера и предупреждение при его смене | Копирование файлов и папок |
+| Стартовые сниппеты после подключения | Проброс Local и Remote портов |
 
-**Синхронизация без аккаунтов**
-- Нажал «Отправить» на одном устройстве, получил фразу из 8 слов, ввёл на другом, и хосты, ключи, сниппеты и туннели на месте
-- Данные шифруются AES-256-GCM, ключ выводится из фразы, а транспортом служит бесплатный [ntfy.sh](https://ntfy.sh) (можно указать свой сервер). Протокол описан в [docs/SYNC.md](docs/SYNC.md)
+| Ключи и безопасность | Внешний вид |
+| --- | --- |
+| Генерация и импорт ключей Ed25519 | Тёмная, светлая и системная темы |
+| Шифрование паролей и ключей через Windows DPAPI | 7 цветовых схем терминала и 6 шрифтов |
+| Секреты не покидают основной процесс приложения | Настраиваемые скругления и прозрачность |
+| Понятные предупреждения при смене ключа сервера | Анимации можно отключить |
 
-**Внешний вид**
-- Тёмная, светлая и системная темы, 7 схем терминала, 6 шрифтов, настраиваемые скругления и прозрачность
-- Плавные анимации, которые можно отключить в настройках
+## Синхронизация без аккаунтов
 
-<div align="center">
-<img src="docs/img/connect.png" alt="Экран подключения" width="860">
-</div>
+QuickTerm умеет переносить настройки между устройствами без регистрации и собственного облачного аккаунта.
+
+1. На первом устройстве нажми **«Отправить»**.
+2. Получи короткую фразу из восьми слов.
+3. Введи её на втором устройстве — хосты, ключи, сниппеты и туннели будут перенесены.
+
+Данные защищены **AES-256-GCM**, а ключ шифрования выводится из фразы. Для передачи используется [ntfy.sh](https://ntfy.sh); при желании можно указать собственный сервер.
+
+Подробности — в [описании протокола синхронизации](docs/SYNC.md).
+
+## Подключение
+
+![Экран подключения к серверу](docs/img/connect.png)
 
 ## Установка
-Скачай `QuickTerm-Setup-<версия>.exe` из [Releases](https://github.com/northlinng/quickterm/releases/latest) или `QuickTerm-Portable` без установки.
+
+Скачай актуальную версию на странице [**Releases**](https://github.com/northlinng/quickterm/releases/latest):
+
+- **QuickTerm-Setup** — обычный установщик Windows.
+- **QuickTerm-Portable** — портативная версия без установки.
 
 ## Запуск из исходников
-Нужен Node.js LTS.
 
-    npm install
-    npm start
+Понадобится Node.js LTS.
 
-Тесты: `npm test`. Сборка установщика: `npm run dist` (файлы появятся в `dist/`). Релиз на GitHub собирается сам при пуше тега `v*`.
-Если локальный терминал не запускается: `npm run rebuild-pty`.
+```bash
+npm install
+npm start
+```
+
+Полезные команды:
+
+| Команда | Назначение |
+| --- | --- |
+| `npm test` | Запуск тестов |
+| `npm run dist` | Сборка установщика и portable-версии |
+| `npm run rebuild-pty` | Пересборка нативного модуля локального терминала |
+
+Релизы на GitHub собираются автоматически при отправке тега вида `v*`.
 
 ## Горячие клавиши
+
 | Клавиши | Действие |
 | --- | --- |
-| Ctrl+K (или Ctrl+P) | палитра команд |
-| Ctrl+Alt+B | ввод во все терминалы |
-| Ctrl+Shift+C / V | копировать и вставить |
+| `Ctrl+K` или `Ctrl+P` | Палитра команд |
+| `Ctrl+Alt+B` | Ввод сразу во все терминалы |
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Копирование и вставка |
 
-## Пока нет
-AI-команд, Serial, SOCKS-проброса, лигатур в терминале.
+## Пока не поддерживается
+
+AI-команды, Serial и SOCKS-проброс, лигатуры в терминале.
+
+---
 
 <div align="center">
-<sub>Сделано с любовью к терминалам · <code>&gt;_&lt;</code></sub>
+
+Сделано с любовью к терминалам · <code>&gt;_&lt;</code>
+
 </div>
