@@ -1,5 +1,7 @@
 // Настройки: хранятся в localStorage окна, применяются сразу
-const VERSION = '0.3.2';
+// Версия берётся из package.json через main, чтобы не забывать обновлять её руками
+let VERSION = '';
+qt.version().then((v) => (VERSION = v)).catch(() => {});
 const REPO_URL = 'https://github.com/northlinng/quickterm';
 const mk = (bg, fg, cur, sel, c) => ({ theme: { background: bg, foreground: fg, cursor: cur, selectionBackground: sel,
   black: c[0], red: c[1], green: c[2], yellow: c[3], blue: c[4], magenta: c[5], cyan: c[6], white: c[7],
@@ -166,7 +168,10 @@ function sSync(b) {
 }
 function sAbout(b) {
   const c = el('div', 'about'), logo = el('div', 'big'), acts = el('div', 'row');
-  logo.innerHTML = '<img class="for-light" src="logo-light.png" alt="quickterm"><img class="for-dark" src="logo-dark.png" alt="quickterm">';
+  // Знак живой (клик меняет «лицо»), а слово quickterm берём из картинки логотипа, обрезав знак слева
+  const word = el('div', 'wm');
+  word.innerHTML = '<img class="for-light" src="logo-light.png" alt="quickterm"><img class="for-dark" src="logo-dark.png" alt="quickterm">';
+  logo.append(MASCOT.build(), word);
   acts.append(
     button('GitHub', () => qt.openUrl(REPO_URL), 'primary', '', 'link'),
     button('Проверить обновления', async () => {
