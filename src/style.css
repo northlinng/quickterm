@@ -219,3 +219,29 @@ html.nav-min.in-vault #logo{width:44px}
 html.nav-min #navToggle .ic{transform:scaleX(-1)}
 #navToggle .ic{transition:transform .35s var(--ease)}
 .iacts{position:sticky;bottom:0;margin:6px -16px 0;padding:18px 16px 14px;background:linear-gradient(transparent,var(--panel) 18px)}
+
+/* ===== «О программе»: живой знак ===== */
+.about .big{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.about .wm{height:40px;width:200px;overflow:hidden}
+.about .wm img{height:40px;width:auto;max-width:none;filter:none}
+.about .wm .for-dark{margin-left:-72.7px}.about .wm .for-light{margin-left:-70.6px}
+.mascot{width:190px;height:auto;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent;user-select:none}
+.mascot .mp{fill:none;stroke:var(--accent);stroke-width:92;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent))}
+.mascot .mbody{transform-box:fill-box;transform-origin:50% 80%}
+.mascot .cheeks ellipse{fill:#ff8fb4;opacity:0;transition:opacity .3s var(--ease)}
+.mascot.blush .cheeks ellipse{opacity:.55}
+.mascot .bang{font:800 190px var(--mono);fill:var(--accent);opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .2s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.mascot.bang-on .bang{opacity:1;transform:none}
+.mascot .heart{fill:#ff8fb4;opacity:0;animation:heartUp 1.8s ease-out both}
+@keyframes heartUp{0%{opacity:0;transform:translateY(60px) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translateY(-250px) scale(1.1)}}
+.mascot.squish .mbody{animation:squish .52s var(--ease)}
+@keyframes squish{0%{transform:scale(1)}30%{transform:scale(1.1,.86)}60%{transform:scale(.94,1.08)}100%{transform:scale(1)}}
+.mascot.wiggle .mbody{animation:wiggle .7s ease-in-out}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.mascot.bounce .mbody{animation:bounce .9s var(--ease)}
+@keyframes bounce{0%{transform:translateY(0) scale(1)}20%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-26px) scale(.97,1.05)}70%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1)}}
+.mascot.hop .mbody{animation:hop .62s cubic-bezier(.3,.9,.4,1)}
+@keyframes hop{0%{transform:scale(1)}18%{transform:scale(1.1,.82)}50%{transform:translateY(-70px) scale(.92,1.12)}80%{transform:translateY(0) scale(1.08,.9)}100%{transform:scale(1)}}
+.mascot .mp{transition:stroke-width .35s var(--ease)}
+.mascot.thin-m .mp.m{stroke-width:58}
+.mascot.thin-e .mp.l,.mascot.thin-e .mp.r{stroke-width:74}

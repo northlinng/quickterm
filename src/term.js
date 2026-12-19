@@ -18,11 +18,13 @@ async function copySelection(term) {
 // Если WebGL недоступен или потерян контекст, терминал остаётся на обычном DOM-рендере
 function enhance(term) {
   try { term.loadAddon(new Unicode11Addon.Unicode11Addon()); term.unicode.activeVersion = '11'; } catch {}
+  // WebGL, а если не вышло (старая видеокарта, потерян контекст), Canvas: оба рисуют рамки и powerline сами, сплошными линиями
+  const canvas = () => { try { term.loadAddon(new CanvasAddon.CanvasAddon()); } catch {} };
   try {
     const gl = new WebglAddon.WebglAddon();
-    gl.onContextLoss(() => gl.dispose());
+    gl.onContextLoss(() => { gl.dispose(); canvas(); });
     term.loadAddon(gl);
-  } catch {}
+  } catch { canvas(); }
 }
 
 async function openSession(h) {

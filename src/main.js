@@ -368,7 +368,10 @@ handle('fs:copy', async (hostId, up, localDir, remoteDir, name) => {
   await transfer(s, up, l, r);
 });
 
+// Без этого Chromium отключает WebGL на «чёрном списке» видеокарт, и терминал откатывается на медленный DOM
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
 const TITLEBAR = 54;
+handle('app:version', () => app.getVersion());
 handle('win:titlebar', (dark) => {
   if (process.platform !== 'win32' || !win || win.isDestroyed()) return;
   try { win.setTitleBarOverlay({ color: dark ? '#141a28' : '#f0f2f6', symbolColor: dark ? '#e6eefb' : '#29313f', height: TITLEBAR }); } catch {}

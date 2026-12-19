@@ -10,6 +10,7 @@ const invoke = {
   known: 'known:list', forget: 'known:remove', clipRead: 'clip:read', clipWrite: 'clip:write',
   openUrl: 'app:open-url', checkUpdate: 'app:update', sysInfo: 'app:info', localShells: 'local:shells', openLocal: 'local:open',
   titlebar: 'win:titlebar',
+  version: 'app:version',
   open: 'ssh:open', ping: 'ssh:ping',
   list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
 };
