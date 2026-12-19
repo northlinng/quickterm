@@ -368,9 +368,17 @@ handle('fs:copy', async (hostId, up, localDir, remoteDir, name) => {
   await transfer(s, up, l, r);
 });
 
+const TITLEBAR = 54;
+handle('win:titlebar', (dark) => {
+  if (process.platform !== 'win32' || !win || win.isDestroyed()) return;
+  try { win.setTitleBarOverlay({ color: dark ? '#141a28' : '#f0f2f6', symbolColor: dark ? '#e6eefb' : '#29313f', height: TITLEBAR }); } catch {}
+});
+
 app.whenReady().then(() => {
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 560, backgroundColor: '#0b0e16', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
+    // Свой заголовок окна: системные кнопки остаются (и работает привязка к краям Windows 11), а за перетаскивание отвечает наша шапка
+    ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#141a28', symbolColor: '#e6eefb', height: TITLEBAR } } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.removeMenu();

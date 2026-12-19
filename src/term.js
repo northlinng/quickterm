@@ -14,6 +14,17 @@ async function copySelection(term) {
   if (term.getSelection()) await qt.clipWrite(term.getSelection());
 }
 
+// Юникод 11 (ширина эмодзи и CJK) и WebGL: он рисует линии рамок и символы powerline сам, без шрифта, и работает быстрее.
+// Если WebGL недоступен или потерян контекст, терминал остаётся на обычном DOM-рендере
+function enhance(term) {
+  try { term.loadAddon(new Unicode11Addon.Unicode11Addon()); term.unicode.activeVersion = '11'; } catch {}
+  try {
+    const gl = new WebglAddon.WebglAddon();
+    gl.onContextLoss(() => gl.dispose());
+    term.loadAddon(gl);
+  } catch {}
+}
+
 async function openSession(h) {
   const sid = crypto.randomUUID();
   const node = el('div', 'term'), screen = el('div', 'screen'), bar = el('div', 'toolbar');
@@ -47,7 +58,9 @@ async function openSession(h) {
   tabs.set(sid, t);
   active = sid;
   showView('term');
+  await document.fonts.load(`${prefs.fontSize}px ${NERD}`).catch(() => {});
   term.open(screen);
+  enhance(term);
   layout();
   term.onData((d) => send(sid, d));
   term.onResize((s) => qt.resize(sid, s));

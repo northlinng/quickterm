@@ -25,6 +25,7 @@
     <button data-page="snips" data-ic="code">Сниппеты</button>
     <button data-page="known" data-ic="shield">Известные хосты</button>
     <button data-page="settings" class="bottom" data-ic="sliders">Настройки</button>
+    <button id="navToggle" data-ic="panelLeft" title="Свернуть панель (Ctrl+B)">Свернуть</button>
   </nav>
   <section id="vault">
     <div class="bar"><h1 id="pageTitle"></h1><span class="grow"></span><input id="search" placeholder="Поиск по имени, адресу или тегу"><button id="add" class="primary" data-ic="plus">Добавить</button></div>
@@ -44,6 +45,8 @@
 </form></dialog>
 <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
 <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="../node_modules/@xterm/addon-unicode11/lib/addon-unicode11.js"></script>
+<script src="../node_modules/@xterm/addon-webgl/lib/addon-webgl.js"></script>
 <script src="icons.js"></script>
 <script src="os-icons.js"></script>
 <script src="ui.js"></script>

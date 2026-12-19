@@ -1,11 +1,12 @@
 // Разделы, инспектор, палитра команд
-const COLORS = [['#9ebefc', 'снежный'], ['#e8722c', 'оранжевый'], ['#c2457a', 'малиновый'], ['#d9a21c', 'жёлтый'], ['#2f9e74', 'зелёный'], ['#8a6ee0', 'фиолетовый']];
+const COLORS = [['', 'авто, по системе сервера'], ['#e8722c', 'оранжевый'], ['#c2457a', 'малиновый'], ['#d9a21c', 'жёлтый'], ['#2f9e74', 'зелёный'], ['#8a6ee0', 'фиолетовый']];
 const groupOf = (h) => h.group || 'Без группы';
 
 function showView(v) {
   state.view = v;
   for (const id of ['vault', 'terms', 'sftp']) $('#' + id).hidden = id !== (v === 'term' ? 'terms' : v);
   $('#nav').hidden = v !== 'vault';
+  document.documentElement.classList.toggle('in-vault', v === 'vault');
   if (v !== 'vault') closeInspector();
   $('#vHosts').classList.toggle('on', v === 'vault');
   $('#vSftp').classList.toggle('on', v === 'sftp');
@@ -39,20 +40,29 @@ const OS_NAMES = { ubuntu: 'Ubuntu', debian: 'Debian', arch: 'Arch Linux', fedor
   almalinux: 'AlmaLinux', opensuse: 'openSUSE', 'opensuse-leap': 'openSUSE', 'opensuse-tumbleweed': 'openSUSE', sles: 'SLES', kali: 'Kali', raspbian: 'Raspbian', linuxmint: 'Linux Mint',
   macos: 'macOS', darwin: 'macOS', freebsd: 'FreeBSD', openbsd: 'OpenBSD', windows: 'Windows', linux: 'Linux', nixos: 'NixOS', gentoo: 'Gentoo', amzn: 'Amazon Linux', openwrt: 'OpenWrt' };
 
+// Фирменные цвета систем. Свой цвет хоста важнее; «снежный» из старых версий считаем «авто»
+const OS_COLORS = { ubuntu: '#e95420', debian: '#d70a53', arch: '#1793d1', fedora: '#51a2da', centos: '#a14f8c', alpine: '#3d8fc6', rhel: '#ee0000', rocky: '#10b981',
+  almalinux: '#4aa3df', opensuse: '#73ba25', 'opensuse-leap': '#73ba25', 'opensuse-tumbleweed': '#73ba25', sles: '#73ba25', kali: '#557c94', raspbian: '#c51a4a',
+  linuxmint: '#87cf3e', macos: '#c8cdd3', darwin: '#c8cdd3', freebsd: '#ab2b28', openbsd: '#f2ca30', windows: '#0a8fe8', linux: '#fcc624', nixos: '#7ebae4',
+  gentoo: '#9c8fd6', amzn: '#ff9900', openwrt: '#00b5e2' };
+const hostColor = (h) => (h.color && h.color !== '#9ebefc' ? h.color : OS_COLORS[h.os] || '#9ebefc');
+
 // opts.foot: нижняя строка карточки (подпись, на наведении заменяется кнопками). Без неё кнопки стоят справа в строке
+// opts.panel: панель из кнопок, которая появляется внизу карточки при наведении. Без неё кнопки стоят справа в строке
 function card(title, sub, color, icon, actions = [], opts = {}) {
   const c = el('div', 'card'), i = el('b', 'icon', ICONS[icon] || opts.osIcon ? '' : icon), info = el('div', 'info'), acts = el('div', 'acts');
   if (opts.osIcon) { i.append(opts.osIcon); i.classList.add('os'); } else if (ICONS[icon]) i.append(ic(icon));
   i.style.setProperty('--c', color || '#9ebefc');
+  c.style.setProperty('--c', color || '#9ebefc');
   info.append(el('span', '', title), el('small', '', sub));
-  const stacked = opts.foot !== undefined;
-  acts.append(...actions.map(([t, fn, cls, icon]) => (!stacked && icon ? button('', fn, cls, t, icon) : button(t, fn, cls, '', icon))));
-  if (stacked) {
-    c.classList.add('stacked');
-    const foot = el('div', 'foot');
-    foot.append(el('span', 'meta', opts.foot), acts);
-    c.append(i, info, foot);
-  } else c.append(i, info, acts);
+  if (opts.panel) {
+    c.classList.add('panel');
+    acts.append(...actions.map(([t, fn, cls, icon]) => button(t, fn, cls, '', icon)));
+    c.append(i, info, acts);
+  } else {
+    acts.append(...actions.map(([t, fn, cls, icon]) => (icon ? button('', fn, cls, t, icon) : button(t, fn, cls))));
+    c.append(i, info, acts);
+  }
   return c;
 }
 const section = (title, cards, empty) => {
@@ -81,11 +91,9 @@ const PAGES = {
         && `${h.name} ${h.user}@${h.host} ${h.tags || ''}`.toLowerCase().includes(q))
       .map((h) => {
         const oi = h.os && osIcon(h.os);
-        const foot = [OS_NAMES[h.os] || '', h.tags || ''].filter(Boolean).join(' · ') || ' ';
-        const c = card(h.name, `${h.user}@${h.host}${h.port && +h.port !== 22 ? ':' + h.port : ''}`, h.color, h.name[0].toUpperCase(),
-          [['SSH', () => openSession(h), 'primary', 'terminal'], ['SFTP', () => openSftp(h.id), '', 'folder']], { foot, osIcon: oi || null });
-        c.onclick = () => inspectHost(h);
-        c.ondblclick = () => run(() => openSession(h));
+        const c = card(h.name, `${h.user}@${h.host}${h.port && +h.port !== 22 ? ':' + h.port : ''}`, hostColor(h), h.name[0].toUpperCase(),
+          [['SFTP', () => openSftp(h.id), '', 'folder'], ['Редактировать', () => inspectHost(h), '', 'pencil']], { panel: true, osIcon: oi || null });
+        c.onclick = () => run(() => openSession(h));
         c.oncontextmenu = (e) => menu(e, [['Подключиться', () => openSession(h)], ['SFTP', () => openSftp(h.id)],
           ['Настройки', () => inspectHost(h)], ['Дублировать', () => duplicate(h)], ['Удалить', () => removeHost(h)]]);
         return c;
@@ -189,15 +197,20 @@ function inspectHost(h = {}) {
     { name: 'password', label: 'Пароль', type: 'password', hint: h.hasSecret ? 'сохранён, впиши чтобы сменить' : '' },
     { name: 'keyId', label: 'Ключ из связки', value: h.keyId, options: [['', 'без ключа (пароль)'], ...state.keys.map((k) => [k.id, k.name])] },
     { name: 'startSnippet', label: 'Стартовый сниппет', value: h.startSnippet, options: [['', 'нет'], ...state.snippets.map((s) => [s.title, s.title])] },
-    { name: 'color', label: 'Цветовая метка', value: h.color || COLORS[0][0], options: COLORS },
+    { name: 'color', label: 'Цвет карточки', value: h.color === '#9ebefc' ? '' : h.color || '', options: COLORS },
     { name: 'group', label: 'Группа', value: h.group },
     { name: 'tags', label: 'Теги через запятую', value: h.tags },
   ].map(field));
-  const saveBtn = el('button', 'primary', 'Сохранить');
+  const saveBtn = el('button', 'primary big', 'Сохранить');
+  saveBtn.type = 'submit';
   saveBtn.prepend(ic('save'));
-  const acts = el('div', 'row');
+  const acts = el('div', 'iacts');
   acts.append(saveBtn);
-  if (h.id) acts.append(button('Подключиться', () => openSession(h), '', '', 'terminal'), button('Удалить', () => removeHost(h), 'danger', '', 'trash'));
+  if (h.id) {
+    const two = el('div', 'two');
+    two.append(button('Подключиться', () => openSession(h), 'soft', '', 'terminal'), button('Удалить', () => removeHost(h), 'danger', '', 'trash'));
+    acts.append(two);
+  }
   form.append(acts);
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -288,8 +301,18 @@ $('#cast').onclick = toggleCast;
 $('#drawerClose').onclick = () => { $('#drawer').classList.remove('open'); layout(); };
 $('#search').oninput = () => PAGES.hosts();
 $('#add').onclick = () => run(() => ({ hosts: () => inspectHost(), keys: addKey, rules: () => editRule(), snips: () => editSnippet() })[state.page]());
-document.querySelectorAll('#nav button').forEach((b) => (b.onclick = () => { closeInspector(); showPage(b.dataset.page); }));
+document.querySelectorAll('#nav button[data-page]').forEach((b) => (b.onclick = () => { closeInspector(); showPage(b.dataset.page); }));
+// Свёрнутая панель показывает только иконки, подписи уходят в подсказки
+document.querySelectorAll('#nav button').forEach((b) => (b.dataset.label = b.textContent.trim()));
+const syncNavToggle = () => {
+  const min = !!prefs.navCollapsed, b = $('#navToggle');
+  b.title = min ? 'Развернуть панель (Ctrl+B)' : 'Свернуть панель (Ctrl+B)';
+  document.querySelectorAll('#nav button[data-page]').forEach((x) => (x.title = min ? x.dataset.label : ''));
+};
+const toggleNav = () => { setPref('navCollapsed', !prefs.navCollapsed); syncNavToggle(); };
+$('#navToggle').onclick = toggleNav;
 window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === 'KeyB' && state.view === 'vault') { e.preventDefault(); toggleNav(); }
   if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === prefs.paletteKey) { e.preventDefault(); openPalette(); }
   if (e.ctrlKey && e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleCast(); }
   if (e.key === 'Escape') { $('#menu').hidden = true; closeInspector(); }
@@ -308,5 +331,6 @@ qt.onHosts(() => run(async () => { await reload(); if (state.view === 'vault' &&
 qt.onTunnel(() => run(async () => { await reload(); if (state.view === 'vault' && state.page === 'rules') PAGES.rules(); }));
 matchMedia('(prefers-color-scheme: dark)').onchange = () => prefs.theme === 'system' && applyPrefs();
 applyPrefs();
+syncNavToggle();
 showView('vault');
 showPage('hosts');

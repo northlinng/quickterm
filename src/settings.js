@@ -18,16 +18,19 @@ const FONTS = {
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
 const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, scheme: 'Northling Midnight', font: 'JetBrains Mono',
-  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, paletteKey: 'KeyK', syncServer: '' };
+  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '' };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
 if (!SCHEMES[prefs.scheme]) prefs.scheme = DEFAULTS.scheme;
 if (!FONTS[prefs.font]) prefs.font = DEFAULTS.font;
 
-const fontStack = () => FONTS[prefs.font] + ', monospace';
+// Nerd Font с символами идёт запасным шрифтом: иконки и стрелки powerline в zsh (powerlevel10k, starship) рисуются без «квадратиков»
+const NERD = '"Symbols Nerd Font Mono"';
+const fontStack = () => `${FONTS[prefs.font]}, ${NERD}, monospace`;
 function termOptions() {
   return { fontFamily: fontStack(), fontSize: +prefs.fontSize, lineHeight: +prefs.lineHeight, cursorStyle: prefs.cursor,
-    cursorBlink: !!prefs.blink, theme: SCHEMES[prefs.scheme].theme };
+    cursorBlink: !!prefs.blink, theme: SCHEMES[prefs.scheme].theme,
+    allowProposedApi: true, scrollback: 10000, drawBoldTextInBrightColors: false, macOptionIsMeta: true };
 }
 let previewTerm = null;
 function applyPrefs() {
@@ -35,6 +38,8 @@ function applyPrefs() {
   const dark = prefs.theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : prefs.theme === 'dark';
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.anim = prefs.animations ? 'on' : 'off';
+  root.classList.toggle('nav-min', !!prefs.navCollapsed);
+  qt.titlebar(dark).catch(() => {});
   root.style.setProperty('--r', prefs.radius + 'px');
   root.style.setProperty('--blur', prefs.blur + 'px');
   root.style.setProperty('--glassp', prefs.panelAlpha + '%');
