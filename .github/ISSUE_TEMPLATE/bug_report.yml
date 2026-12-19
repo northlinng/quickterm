@@ -1,0 +1,30 @@
+name: Баг
+description: Что-то работает не так
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось
+      description: Что ты делал, что ожидал и что получил. Скриншот поможет
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия QuickTerm
+      description: Настройки, «О программе»
+      placeholder: "0.3.4"
+    validations:
+      required: true
+  - type: textarea
+    id: info
+    attributes:
+      label: Системная информация
+      description: В «О программе» нажми «Скопировать инфо для баг-репорта» и вставь сюда. Пароли и ключи туда не попадают
+      render: text
+  - type: textarea
+    id: server
+    attributes:
+      label: Сервер
+      description: ОС и версия OpenSSH, если баг связан с подключением или SFTP
