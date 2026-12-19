@@ -18,7 +18,7 @@ const FONTS = {
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
 const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, scheme: 'Northling Midnight', font: 'JetBrains Mono',
-  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, paletteKey: 'KeyK', syncServer: '' };
+  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, paletteKey: 'KeyK', syncServer: '' };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
 if (!SCHEMES[prefs.scheme]) prefs.scheme = DEFAULTS.scheme;
@@ -34,6 +34,7 @@ function applyPrefs() {
   const root = document.documentElement;
   const dark = prefs.theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : prefs.theme === 'dark';
   root.dataset.theme = dark ? 'dark' : 'light';
+  root.dataset.anim = prefs.animations ? 'on' : 'off';
   root.style.setProperty('--r', prefs.radius + 'px');
   root.style.setProperty('--blur', prefs.blur + 'px');
   root.style.setProperty('--glassp', prefs.panelAlpha + '%');
@@ -105,6 +106,7 @@ function sTerminal(b) {
 function sBehavior(b) {
   b.append(
     srow('Копировать при выделении', chk('copyOnSelect'), 'Выделенный текст сразу попадает в буфер. Ctrl+Shift+C тоже работает'),
+    srow('Анимации', chk('animations'), 'Плавные переходы, появление карточек и анимация подключения'),
     srow('Вставка правым кликом', chk('rightPaste'), 'Правый клик в терминале вставляет текст из буфера'),
     srow('Горячая клавиша палитры', sel('paletteKey', [['KeyK', 'Ctrl+K'], ['KeyP', 'Ctrl+P']]), 'Ctrl+K в bash и zsh стирает остаток строки, поэтому можно взять Ctrl+P'));
 }
@@ -190,7 +192,7 @@ function renderSettings() {
   bar.append(...[['appearance', 'Внешний вид'], ['terminal', 'Терминал'], ['behavior', 'Поведение'], ['sync', 'Синхронизация'], ['about', 'О программе']]
     .map(([k, t]) => button(t, () => { state.sTab = k; renderSettings(); }, k === state.sTab ? 'on' : '')));
   ({ appearance: sAppearance, terminal: sTerminal, behavior: sBehavior, sync: sSync, about: sAbout })[state.sTab](body);
-  $('#page').replaceChildren(el('h2', '', 'Настройки'), bar, body);
+  $('#page').replaceChildren(bar, body);
   const box = body.querySelector('.preview');
   if (!box) return;
   previewTerm = new Terminal({ ...termOptions(), rows: 10, cols: 62, disableStdin: true, cursorInactiveStyle: prefs.cursor });
