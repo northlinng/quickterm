@@ -40,7 +40,7 @@ handle('hosts:list', () => load('hosts.json', []).map(({ secret, ...h }) => ({ .
 handle('hosts:save', ({ password, hasSecret, ...h }) => {
   const old = load('hosts.json', []).find((x) => x.id === h.id);
   const secret = password ? encrypt(password) : old?.secret;
-  return upsert('hosts.json', { ...h, secret });
+  return upsert('hosts.json', { ...h, os: h.os || old?.os, secret });
 });
 handle('hosts:remove', (id) => drop('hosts.json', id));
 
@@ -149,6 +149,33 @@ function connect(hostId) {
   });
 }
 
+// --- Определение ОС сервера (для иконки на карточке) ---
+function parseOS(out) {
+  const id = /^ID=("?)([\w.-]+)\1\s*$/m.exec(out)?.[2]?.toLowerCase();
+  if (id) return id;
+  if (/microsoft windows|is not recognized|cannot find the path|не является внутренней/i.test(out)) return 'windows';
+  const u = /^(Darwin|FreeBSD|OpenBSD|NetBSD|Linux)\s*$/m.exec(out)?.[1]?.toLowerCase();
+  return u === 'darwin' ? 'macos' : u || null;
+}
+// Отдельный канал exec: терминал пользователя не затрагивается. Любая ошибка молча игнорируется
+function detectOS(conn, hostId) {
+  conn.exec('uname -s 2>/dev/null; cat /etc/os-release 2>/dev/null; ver 2>/dev/null', (e, ch) => {
+    if (e) return;
+    let out = '';
+    const stop = setTimeout(() => ch.close(), 5000);
+    ch.on('data', (d) => { if (out.length < 8192) out += d; });
+    ch.stderr.on('data', (d) => { if (out.length < 8192) out += d; });
+    ch.on('close', () => {
+      clearTimeout(stop);
+      const os = parseOS(out);
+      const all = load('hosts.json', []), h = all.find((x) => x.id === hostId);
+      if (!os || !h || h.os === os) return;
+      save('hosts.json', all.map((x) => (x.id === hostId ? { ...x, os } : x)));
+      send('hosts:changed');
+    });
+  });
+}
+
 // --- Терминал ---
 const pending = new Set();
 handle('ssh:open', async (sid, hostId, size) => {
@@ -157,6 +184,7 @@ handle('ssh:open', async (sid, hostId, size) => {
   if (!pending.delete(sid)) return conn.end(); // вкладку закрыли, пока подключались
   const stream = await call(conn, 'shell', { term: 'xterm-256color', ...size });
   sessions.set(sid, { conn, stream });
+  detectOS(conn, hostId);
   stream.on('data', (d) => send('ssh:data', sid, d));
   stream.stderr.on('data', (d) => send('ssh:data', sid, d));
   stream.on('close', () => conn.end());
