@@ -79,8 +79,13 @@ handle('clip:write', (t) => clipboard.writeText(t));
 const STORES = { hosts: 'hosts.json', keys: 'keys.json', snippets: 'snippets.json', rules: 'tunnels.json', known: 'known.json' };
 const loadStore = () => ({ hosts: load(STORES.hosts, []), keys: load(STORES.keys, []), snippets: load(STORES.snippets, []), rules: load(STORES.rules, []), known: load(STORES.known, {}) });
 const saveStore = (s) => { for (const [k, f] of Object.entries(STORES)) save(f, s[k]); };
+// Все окна-вопросы рисует само приложение (renderer), системных диалогов Windows тут нет
+let dlgId = 0;
+const dlgWait = new Map();
+const uiDialog = (o) => new Promise((ok) => { const id = ++dlgId; dlgWait.set(id, ok); win.webContents.send('ui:dialog', id, o); });
+ipcMain.on('ui:dialog:answer', (_, id, n) => { dlgWait.get(id)?.(n); dlgWait.delete(id); });
 const confirmSync = async (message, detail, yes) =>
-  (await dialog.showMessageBox(win, { type: 'question', buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, message, detail })).response === 1;
+  (await uiDialog({ kind: 'question', message, detail, buttons: ['Отмена', yes], cancelId: 0 })) === 1;
 
 handle('sync:send', async (server) => {
   const transport = sync.ntfy(server || undefined);
@@ -111,11 +116,11 @@ function verify(h, key, accept) {
   const known = load('known.json', {});
   const id = `${h.host}:${h.port || 22}`;
   if (known[id] === fp) return accept(true);
-  dialog.showMessageBox(win, {
-    type: 'warning', buttons: ['Отмена', 'Доверять'], defaultId: 0, cancelId: 0,
+  uiDialog({
+    kind: known[id] ? 'danger' : 'warning', buttons: ['Отмена', 'Доверять'], cancelId: 0,
     message: known[id] ? 'ВНИМАНИЕ: ключ сервера изменился!' : 'Новый сервер',
     detail: `${id}\n${fp}`,
-  }).then(({ response }) => {
+  }).then((response) => {
     if (response === 1) save('known.json', { ...load('known.json', {}), [id]: fp });
     accept(response === 1);
   });
@@ -306,8 +311,7 @@ const safe = (name) => {
   return name;
 };
 const join = (hostId, dir, name) => (hostId ? path.posix.join(dir, safe(name)) : path.join(dir, safe(name)));
-const ask = async (message) => (await dialog.showMessageBox(win, {
-  type: 'question', buttons: ['Отмена', 'Да'], defaultId: 0, cancelId: 0, message })).response === 1;
+const ask = async (message) => (await uiDialog({ kind: 'question', buttons: ['Отмена', 'Да'], cancelId: 0, message })) === 1;
 
 handle('fs:list', async (hostId, dir) => {
   if (!hostId) {
@@ -370,21 +374,22 @@ handle('fs:copy', async (hostId, up, localDir, remoteDir, name) => {
 
 // Без этого Chromium отключает WebGL на «чёрном списке» видеокарт, и терминал откатывается на медленный DOM
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
-const TITLEBAR = 54;
 handle('app:version', () => app.getVersion());
-handle('win:titlebar', (dark) => {
-  if (process.platform !== 'win32' || !win || win.isDestroyed()) return;
-  try { win.setTitleBarOverlay({ color: dark ? '#141a28' : '#f0f2f6', symbolColor: dark ? '#e6eefb' : '#29313f', height: TITLEBAR }); } catch {}
-});
+handle('win:min', () => win.minimize());
+handle('win:max', () => (win.isMaximized() ? win.unmaximize() : win.maximize()));
+handle('win:close', () => win.close());
+handle('win:state', () => win.isMaximized());
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 560, backgroundColor: '#0b0e16', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
-    // Свой заголовок окна: системные кнопки остаются (и работает привязка к краям Windows 11), а за перетаскивание отвечает наша шапка
-    ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#141a28', symbolColor: '#e6eefb', height: TITLEBAR } } : {}),
+    // Окно без системной рамки: и заголовок, и кнопки окна, и диалоги рисует само приложение
+    ...(process.platform === 'win32' ? { frame: false } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.removeMenu();
+  const st = () => win.webContents.send('win:maximized', win.isMaximized());
+  win.on('maximize', st); win.on('unmaximize', st);
   win.loadFile(path.join(__dirname, 'index.html'));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 });

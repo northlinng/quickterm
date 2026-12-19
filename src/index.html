@@ -16,6 +16,11 @@
   <button id="palBtn" class="ghost" data-ic="search">Поиск <kbd id="palKey">Ctrl K</kbd></button>
   <button id="split" data-ic="columns" title="Показать все сессии рядом">Сплит</button>
   <button id="cast" data-ic="broadcast" title="Ввод во все терминалы (Ctrl+Alt+B)">Всем</button>
+  <div id="wc" hidden>
+    <button id="wMin" title="Свернуть"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button id="wMax" title="Развернуть"><svg class="mx" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.6"/></svg><svg class="rs" viewBox="0 0 12 12"><rect x="2" y="3.8" width="6.2" height="6.2" rx="1.4"/><path d="M4 3.8V3a1.4 1.4 0 0 1 1.4-1.4H9A1.4 1.4 0 0 1 10.4 3v3.6A1.4 1.4 0 0 1 9 8H8.2"/></svg></button>
+    <button id="wClose" class="x" title="Закрыть"><svg viewBox="0 0 12 12"><path d="m2.5 2.5 7 7M9.5 2.5l-7 7"/></svg></button>
+  </div>
 </header>
 <main>
   <nav id="nav">
@@ -40,6 +45,7 @@
 <footer><span id="status">Готов</span><span class="grow"></span><span id="ping">пинг: нет</span><span id="proto">нет сессии</span><span>UTF-8</span><span id="tunCount">туннели: 0</span></footer>
 <div id="menu" hidden></div>
 <dialog id="pal"><input id="palInput" placeholder="Хост, сниппет, вкладка или раздел"><div id="palList"></div></dialog>
+<dialog id="msg"><div class="mhead"><b class="mico"></b><div><h3></h3><p class="mdet"></p></div></div><div class="row end mbtn"></div></dialog>
 <dialog id="ask"><form method="dialog"><h3></h3><div class="fields"></div>
   <div class="row end"><button value="no" formnovalidate>Отмена</button><button value="ok" class="primary">Готово</button></div>
 </form></dialog>
