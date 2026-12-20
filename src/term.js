@@ -57,6 +57,13 @@ async function openSession(h) {
   await document.fonts.load(`${prefs.fontSize}px ${NERD}`).catch(() => {});
   term.open(screen);
   enhance(term);
+  // Размер терминала пересчитывается при любом изменении области: окно, фулскрин, сплит, сворачивание панели
+  let raf = 0;
+  t.ro = new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { if (!node.hidden && term.element && screen.clientHeight) { try { fit.fit(); } catch {} } });
+  });
+  t.ro.observe(screen);
   layout();
   term.onData((d) => send(sid, d));
   term.onResize((s) => qt.resize(sid, s));
@@ -133,7 +140,7 @@ function closeSession(sid) {
   const t = tabs.get(sid);
   if (!t) return;
   qt.close(sid);
-  t.term.dispose(); t.node.remove(); t.btn.remove(); tabs.delete(sid);
+  t.ro?.disconnect(); t.term.dispose(); t.node.remove(); t.btn.remove(); tabs.delete(sid);
   if (active === sid) active = [...tabs.keys()].pop() || null;
   if (tabs.size < 2) split = cast = false;
   if (!tabs.size) $('#drawer').classList.remove('open');
