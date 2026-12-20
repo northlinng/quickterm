@@ -171,6 +171,7 @@ function layout() {
   $('#split').classList.toggle('on', split);
   $('#cast').classList.toggle('on', cast);
   $('#proto').textContent = active ? (tabs.get(active).host.local ? `локальный · ${tabs.get(active).host.name}` : `SSH-2 · ${tabs.get(active).host.host}`) : 'нет сессии';
+  tabs.get(active)?.btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (state.view !== 'term') return;
   for (const t of tabs.values()) if (!t.node.hidden && t.term.element) t.fit.fit();
   tabs.get(active)?.term.focus();
@@ -189,3 +190,6 @@ async function ping() {
   $('#ping').textContent = ms == null ? 'пинг: нет' : `пинг: ${ms} мс`;
 }
 setInterval(() => run(ping), 5000);
+
+// Колесо мыши над вкладками листает их по горизонтали
+$('#tabs').addEventListener('wheel', (e) => { if (e.deltaY) { e.preventDefault(); e.currentTarget.scrollLeft += e.deltaY; } }, { passive: false });

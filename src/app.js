@@ -11,7 +11,7 @@ function showView(v) {
   $('#vHosts').classList.toggle('on', v === 'vault');
   $('#vSftp').classList.toggle('on', v === 'sftp');
   layout();
-  if (v === 'sftp') { fillServers(); listDir('local'); listDir('remote'); }
+  if (v === 'sftp') { fillServers(); run(() => listDir('local')); run(() => listDir('remote')); }
 }
 
 const TITLES = { hosts: 'Хосты', keys: 'Ключи', rules: 'Проброс портов', snips: 'Сниппеты', known: 'Известные хосты', settings: 'Настройки' };
@@ -334,3 +334,13 @@ applyPrefs();
 syncNavToggle();
 showView('vault');
 showPage('hosts');
+// Тихая проверка обновлений после запуска
+setTimeout(() => { if (prefs.autoCheck) checkUpdates(true); }, 4000);
+// В декабре и начале января один раз предлагаем новогодний скин
+setTimeout(() => {
+  const y = String(new Date().getFullYear());
+  if (!isNewYearSeason() || prefs.skin === 'newyear' || prefs.seasonAsked === y) return;
+  setPref('seasonAsked', y);
+  toast({ kind: 'info', title: 'Скоро Новый год', text: 'Включить новогодний скин: гирлянда, снег и шапка на логотипе?', timeout: 0,
+    actions: [['Включить', (b) => { prefs.scheme = SKINS.newyear.scheme; setPref('skin', 'newyear'); b.close(); }, 'primary'], ['Не надо', (b) => b.close()]] });
+}, 6500);

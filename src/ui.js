@@ -50,6 +50,44 @@ function ask(title, fields) {
     () => ok(d.returnValue === 'ok' ? values(d.querySelector('form')) : null), { once: true }));
 }
 
+// Плашка сверху: info / ok / err / busy. Возвращает управление: update(o) меняет содержимое, close() убирает
+function toast(o = {}) {
+  const box = el('div', 'toast'), ico = el('span', 'tico'), body = el('div', 'tbody'), ttl = el('b'), txt = el('span'), acts = el('div', 'tacts'), bar = el('i', 'tbar');
+  body.append(ttl, txt);
+  box.append(ico, body, acts, bar);
+  $('#toasts').append(box);
+  let timer = 0, gone = false;
+  const api = {
+    update(n) {
+      if (gone) return api;
+      o = { ...o, ...n };
+      box.dataset.kind = o.kind || 'info';
+      ico.replaceChildren(o.kind === 'busy' ? el('span', 'spin') : ic({ ok: 'check', err: 'x', info: 'refresh' }[o.kind || 'info'] || 'check'));
+      ttl.textContent = o.title || '';
+      txt.textContent = o.text || '';
+      txt.hidden = !o.text;
+      acts.replaceChildren(...(o.actions || []).map(([t, fn, cls]) => button(t, () => fn(api), cls)));
+      acts.hidden = !o.actions?.length;
+      bar.hidden = o.progress == null;
+      bar.style.width = (o.progress || 0) + '%';
+      clearTimeout(timer);
+      box.style.setProperty('--life', (o.timeout || 0) + 'ms');
+      box.classList.toggle('timed', !!o.timeout);
+      if (o.timeout) timer = setTimeout(api.close, o.timeout);
+      return api;
+    },
+    close() {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
+      box.classList.add('out');
+      setTimeout(() => box.remove(), 350);
+    },
+  };
+  requestAnimationFrame(() => box.classList.add('in'));
+  return api.update({ kind: 'info', ...o });
+}
+
 // Окна-вопросы от главного процесса (подтверждение синхронизации, отпечаток сервера и т.д.)
 const dlgQueue = [];
 let dlgBusy = false;
