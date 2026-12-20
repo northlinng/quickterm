@@ -225,13 +225,38 @@ handle('app:open-url', (url) => {
   if (url !== REPO && !url.startsWith(REPO + '/')) throw new Error('Ссылка не разрешена');
   return shell.openExternal(url);
 });
+// Обновления: версию узнаём из GitHub, а скачивает и ставит electron-updater (нужен latest.yml в релизе)
+const { newer } = require('./update');
+const canSelfUpdate = () => app.isPackaged && process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_FILE;
+let updater;
+function getUpdater() {
+  if (updater !== undefined) return updater;
+  try {
+    updater = require('electron-updater').autoUpdater;
+    updater.autoDownload = false;
+    updater.autoInstallOnAppQuit = true;
+    updater.on('download-progress', (p) => win?.webContents.send('update:event', 'progress', Math.round(p.percent)));
+    updater.on('update-downloaded', () => win?.webContents.send('update:event', 'ready'));
+  } catch { updater = null; }
+  return updater;
+}
 handle('app:update', async () => {
   const r = await fetch('https://api.github.com/repos/northlinng/quickterm/releases/latest', { headers: { 'User-Agent': 'QuickTerm' } });
-  if (r.status === 404) return null;
+  const current = app.getVersion();
+  if (r.status === 404) return { state: 'latest', version: current, current };
   if (!r.ok) throw new Error('GitHub ответил ' + r.status);
   const j = await r.json();
-  return { tag: j.tag_name, url: j.html_url };
+  const version = String(j.tag_name).replace(/^v/i, '');
+  const available = newer(version, current);
+  return { state: available ? 'available' : 'latest', version, current, url: j.html_url, canInstall: available && canSelfUpdate() };
 });
+handle('update:install', async () => {
+  const u = canSelfUpdate() && getUpdater();
+  if (!u) throw new Error('В этой сборке автообновление недоступно, скачай новую версию со страницы релиза');
+  await u.checkForUpdates();
+  await u.downloadUpdate();
+});
+handle('update:restart', () => { getUpdater()?.quitAndInstall(false, true); });
 handle('app:info', () => [`QuickTerm ${app.getVersion()}`, `Electron ${process.versions.electron}`, `Chromium ${process.versions.chrome}`,
   `Node ${process.versions.node}`, `ОС ${os.type()} ${os.release()} ${os.arch()}`, `node-pty: ${pty ? 'есть' : 'нет'}`].join('\n'));
 app.on('before-quit', () => { for (const s of sessions.values()) { try { s.pty?.kill(); } catch {} } });
@@ -317,9 +342,9 @@ handle('fs:list', async (hostId, dir) => {
   if (!hostId) {
     const cwd = path.resolve(dir || os.homedir());
     const items = fs.readdirSync(cwd, { withFileTypes: true }).map((d) => {
-      let size = 0;
-      try { size = fs.statSync(path.join(cwd, d.name)).size; } catch {}
-      return { name: d.name, dir: d.isDirectory(), size };
+      let size = 0, mtime = 0;
+      try { const st = fs.statSync(path.join(cwd, d.name)); size = st.size; mtime = st.mtimeMs; } catch {}
+      return { name: d.name, dir: d.isDirectory(), size, mtime };
     });
     return { cwd, parent: path.dirname(cwd), items: sorted(items) };
   }
@@ -327,7 +352,7 @@ handle('fs:list', async (hostId, dir) => {
   const cwd = await call(s, 'realpath', dir || '.');
   const list = await call(s, 'readdir', cwd);
   return { cwd, parent: path.posix.dirname(cwd), items: sorted(list.map((f) =>
-    ({ name: f.filename, dir: f.attrs.isDirectory(), size: f.attrs.size }))) };
+    ({ name: f.filename, dir: f.attrs.isDirectory(), size: f.attrs.size, mtime: (f.attrs.mtime || 0) * 1000 }))) };
 });
 handle('fs:mkdir', async (hostId, dir, name) => {
   const p = join(hostId, dir, name);

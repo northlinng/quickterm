@@ -15,15 +15,26 @@ const SCHEMES = {
   'Tokyo Night': mk('#1a1b26', '#c0caf5', '#c0caf5', '#33467c', ['#15161e', '#f7768e', '#9ece6a', '#e0af68', '#7aa2f7', '#bb9af7', '#7dcfff', '#a9b1d6', '#414868', '#f7768e', '#9ece6a', '#e0af68', '#7aa2f7', '#bb9af7', '#7dcfff', '#c0caf5']),
   'One Light': mk('#fafafa', '#383a42', '#526fff', '#d7dae0', ['#383a42', '#e45649', '#50a14f', '#c18401', '#0184bc', '#a626a4', '#0997b3', '#fafafa', '#4f525e', '#e06c75', '#98c379', '#e5c07b', '#61afef', '#c678dd', '#56b6c2', '#ffffff']),
 };
+// Схемы терминала под скины
+Object.assign(SCHEMES, {
+  'Закат': mk('#1a0f14', '#ffeee6', '#ffab76', '#4a2733', ['#2c1822', '#ff6b6b', '#b5e48c', '#ffd166', '#8ab4ff', '#f28cb1', '#7fdbca', '#f3dcd2', '#5a3a46', '#ff8e8e', '#c9f0a4', '#ffe08f', '#a9c8ff', '#ffa8c8', '#9ff0e0', '#fff3ee']),
+  'Мята': mk('#0c1715', '#dff5ee', '#5eead4', '#1f4a43', ['#152825', '#ff7a85', '#7ee0a6', '#f2d27a', '#6ab8ff', '#c2a2ff', '#5eead4', '#cde9e2', '#2b4a45', '#ff9aa3', '#9ff0bf', '#f8e29b', '#90cdff', '#d6c0ff', '#8ff5e4', '#f2fffb']),
+  'Неон': mk('#0d0a1a', '#e8e0ff', '#ff2bd6', '#3a1f66', ['#1c1336', '#ff4d6d', '#5cff9d', '#ffe66d', '#4d9bff', '#ff4fd8', '#37e8ff', '#e8e0ff', '#3b2d66', '#ff7a93', '#8affb8', '#fff08f', '#7db4ff', '#ff7fe6', '#7af0ff', '#ffffff']),
+  'Лаванда': mk('#15121f', '#e6defa', '#b79cff', '#3c3166', ['#221b38', '#ff8ba0', '#9be2b0', '#f2d9a0', '#8db3ff', '#c9a5ff', '#8ee6e6', '#d9d0f0', '#3f3560', '#ffa5b6', '#b4f0c4', '#f8e6bd', '#a9c6ff', '#dcc0ff', '#aef0f0', '#f5f1ff']),
+  'Сакура': mk('#fff7f9', '#4a3340', '#d6456f', '#f6d3de', ['#4a3340', '#d6456f', '#3f9e6b', '#b9852a', '#3a7bd5', '#a94fc7', '#2a9aa3', '#fff7f9', '#8a6c79', '#e8648a', '#52b883', '#d1a043', '#5a95e6', '#c070da', '#3fb3bd', '#ffffff']),
+  'Новый год': mk('#0b1a22', '#eaf6ff', '#ff8a80', '#24475a', ['#13303d', '#ff6b6b', '#6ee7a0', '#ffd27a', '#7cc4ff', '#ff9ed8', '#8ee8f0', '#dcecf5', '#2f5568', '#ff8a8a', '#92f2bb', '#ffe29f', '#a2d6ff', '#ffb8e4', '#b0f2f7', '#ffffff']),
+  'Хэллоуин': mk('#140b1a', '#f1e3d3', '#ff8a1f', '#4a2a5c', ['#26152f', '#ff5c5c', '#9ee06a', '#ffb347', '#9b8cff', '#d98cff', '#6fd9c8', '#e8d9c8', '#4a3358', '#ff7d7d', '#b5ee89', '#ffc978', '#b6aaff', '#e6adff', '#93e8da', '#fff4e6']),
+});
 const FONTS = {
   'JetBrains Mono': '"JetBrains Mono"', 'Fira Code': '"Fira Code"', 'Cascadia Code': '"Cascadia Code"', Hack: 'Hack', 'Geist Mono': '"Geist Mono"',
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
-const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, scheme: 'Northling Midnight', font: 'JetBrains Mono',
-  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '' };
+const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, skin: 'north', seasonAsked: '', scheme: 'Northling Midnight', font: 'JetBrains Mono',
+  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, autoCheck: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '' };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
 if (!SCHEMES[prefs.scheme]) prefs.scheme = DEFAULTS.scheme;
+if (!SKINS[prefs.skin]) prefs.skin = DEFAULTS.skin;
 if (!FONTS[prefs.font]) prefs.font = DEFAULTS.font;
 
 // Nerd Font с символами идёт запасным шрифтом: иконки и стрелки powerline в zsh (powerlevel10k, starship) рисуются без «квадратиков»
@@ -37,8 +48,12 @@ function termOptions() {
 let previewTerm = null;
 function applyPrefs() {
   const root = document.documentElement;
-  const dark = prefs.theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : prefs.theme === 'dark';
+  const skin = SKINS[prefs.skin];
+  const dark = skin.mode ? skin.mode === 'dark' : prefs.theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : prefs.theme === 'dark';
   root.dataset.theme = dark ? 'dark' : 'light';
+  root.dataset.skin = prefs.skin;
+  for (const k of SKIN_VARS) skin.vars ? root.style.setProperty('--' + k, skin.vars[k]) : root.style.removeProperty('--' + k);
+  if (prefs.skin === 'newyear' && prefs.animations) SNOW.start(); else SNOW.stop();
   root.dataset.anim = prefs.animations ? 'on' : 'off';
   root.classList.toggle('nav-min', !!prefs.navCollapsed);
   root.style.setProperty('--r', prefs.radius + 'px');
@@ -92,9 +107,35 @@ function chk(key) {
   return i;
 }
 
+// Выбор скина: карточки с образцом палитры. Заодно подбирается цветовая схема терминала
+function skinPicker() {
+  const grid = el('div', 'skins');
+  const card = ([key, s]) => {
+    const c = el('button', 'skin' + (key === prefs.skin ? ' on' : ''));
+    c.type = 'button';
+    const sw = el('span', 'sw');
+    sw.style.background = `linear-gradient(135deg,${s.sw[0]} 0 55%,${s.sw[2]} 55% 100%)`;
+    sw.append(el('i'), el('i'), el('i'));
+    sw.style.setProperty('--a', s.sw[1]);
+    c.append(sw, el('b', '', s.name), el('small', '', s.note));
+    if (s.season) c.append(el('em', '', 'сезонный'));
+    c.onclick = () => { prefs.scheme = s.scheme; setPref('skin', key); renderSettings(); };
+    return c;
+  };
+  const entries = Object.entries(SKINS);
+  grid.append(...entries.filter(([, s]) => !s.season).map(card));
+  const sea = el('div', 'skins seasonal');
+  sea.append(...entries.filter(([, s]) => s.season).map(card));
+  const w = el('div', 'skinbox');
+  w.append(grid, el('h4', '', 'Сезонные'), sea);
+  return w;
+}
 function sAppearance(b) {
+  const themeSel = sel('theme', [['dark', 'Тёмная'], ['light', 'Светлая'], ['system', 'Системная']]);
+  themeSel.disabled = prefs.skin !== 'north';
   b.append(
-    srow('Тема интерфейса', sel('theme', [['dark', 'Тёмная'], ['light', 'Светлая'], ['system', 'Системная']])),
+    skinPicker(),
+    srow('Тема интерфейса', themeSel, prefs.skin === 'north' ? '' : 'У выбранного скина свой режим, тема переключается только у «Севера»'),
     srow('Скругление карточек', rng('radius', 4, 24, 1, (v) => v + ' px')),
     srow('Размытие панелей', rng('blur', 0, 30, 1, (v) => v + ' px'), 'Шапка, инспектор, шторка сниппетов'),
     srow('Прозрачность панелей', rng('panelAlpha', 40, 100, 1, (v) => v + '%')));
@@ -113,6 +154,7 @@ function sBehavior(b) {
   b.append(
     srow('Копировать при выделении', chk('copyOnSelect'), 'Выделенный текст сразу попадает в буфер. Ctrl+Shift+C тоже работает'),
     srow('Анимации', chk('animations'), 'Плавные переходы, появление карточек и анимация подключения'),
+    srow('Проверять обновления при запуске', chk('autoCheck'), 'Тихая проверка: плашка появится, только если вышла новая версия'),
     srow('Вставка правым кликом', chk('rightPaste'), 'Правый клик в терминале вставляет текст из буфера'),
     srow('Горячая клавиша палитры', sel('paletteKey', [['KeyK', 'Ctrl+K'], ['KeyP', 'Ctrl+P']]), 'Ctrl+K в bash и zsh стирает остаток строки, поэтому можно взять Ctrl+P'));
 }
@@ -165,6 +207,33 @@ function sSync(b) {
     drow('Получить с другого устройства', getRow, 'Введи фразу с первого устройства. Перед применением покажем, что изменится'),
     drow('Сервер синхронизации', server, 'По умолчанию бесплатный ntfy.sh. Можно указать свой ntfy-сервер. Данные на нём всегда зашифрованы'));
 }
+// Проверка обновлений: плашка сверху. Нет новой версии, и она сама уходит; есть, и предлагает обновиться
+let updBox = null;
+const cleanErr = (e) => String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+async function checkUpdates(silent) {
+  const t = silent ? null : toast({ kind: 'busy', title: 'Проверяю обновления…' });
+  let r;
+  try { r = await qt.checkUpdate(); } catch (e) {
+    if (!silent) t.update({ kind: 'err', title: 'Не удалось проверить', text: cleanErr(e), timeout: 6000 });
+    return;
+  }
+  if (r.state !== 'available') { t?.update({ kind: 'ok', title: 'У тебя последняя версия', text: 'QuickTerm ' + r.current, timeout: 3500 }); return; }
+  updBox = t || toast();
+  updBox.update({ kind: 'info', title: 'Доступна версия ' + r.version, text: `Сейчас стоит ${r.current}.`, timeout: 0,
+    actions: [['Обновить', () => doUpdate(r), 'primary'], ['Позже', (b) => b.close()]] });
+}
+function doUpdate(r) {
+  if (!r.canInstall) { qt.openUrl(r.url); updBox.close(); return; }
+  updBox.update({ kind: 'busy', title: 'Скачиваю версию ' + r.version, text: '', progress: 0, actions: [] });
+  qt.installUpdate().catch((e) => updBox.update({ kind: 'err', title: 'Не получилось обновить', text: cleanErr(e), progress: null, timeout: 0,
+    actions: [['Открыть релиз', () => qt.openUrl(r.url)], ['Закрыть', (b) => b.close()]] }));
+}
+qt.onUpdate((k, v) => {
+  if (!updBox) return;
+  if (k === 'progress') updBox.update({ progress: v, text: v + '%' });
+  if (k === 'ready') updBox.update({ kind: 'ok', title: 'Обновление готово', text: 'Осталось перезапустить QuickTerm', progress: null,
+    actions: [['Перезапустить', () => qt.restartUpdate(), 'primary'], ['Потом', (b) => b.close()]] });
+});
 function sAbout(b) {
   const c = el('div', 'about'), logo = el('div', 'big'), acts = el('div', 'row');
   // Знак живой (клик меняет «лицо»), а слово quickterm берём из картинки логотипа, обрезав знак слева
@@ -173,13 +242,7 @@ function sAbout(b) {
   logo.append(MASCOT.build(), word);
   acts.append(
     button('GitHub', () => qt.openUrl(REPO_URL), 'primary', '', 'link'),
-    button('Проверить обновления', async () => {
-      status('Проверяю обновления…');
-      const r = await qt.checkUpdate();
-      if (!r) status('Релизов на GitHub пока нет');
-      else if (r.tag.replace(/^v/, '') === VERSION) status('У тебя последняя версия');
-      else { status('Доступна версия ' + r.tag); await qt.openUrl(r.url); }
-    }, '', '', 'refresh'),
+    button('Проверить обновления', () => checkUpdates(false), '', '', 'refresh'),
     button('Скопировать инфо для баг-репорта', async () => {
       await qt.clipWrite(await qt.sysInfo());
       status('Системная информация скопирована');
@@ -189,7 +252,7 @@ function sAbout(b) {
     document.createTextNode('Никаких подписок, пробных периодов и платных функций: мы не возьмём с вас ни цента, пользуйтесь на здоровье.'));
   c.append(logo, el('div', 'meta', 'версия ' + VERSION + ' · лицензия MIT'),
     el('p', '', 'Опенсорсный SSH и SFTP клиент: терминал с вкладками и сплитом, файловый менеджер, ключи и проброс портов.'),
-    free, el('div', 'meta', 'разработчик: northlinng'), acts);
+    free, el('div', 'meta', 'разработчик: northling'), acts);
   b.append(c);
 }
 

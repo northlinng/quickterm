@@ -10,7 +10,7 @@ const invoke = {
   known: 'known:list', forget: 'known:remove', clipRead: 'clip:read', clipWrite: 'clip:write',
   openUrl: 'app:open-url', checkUpdate: 'app:update', sysInfo: 'app:info', localShells: 'local:shells', openLocal: 'local:open',
   winMin: 'win:min', winMax: 'win:max', winClose: 'win:close', winState: 'win:state',
-  version: 'app:version',
+  version: 'app:version', installUpdate: 'update:install', restartUpdate: 'update:restart',
   open: 'ssh:open', ping: 'ssh:ping',
   list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
 };
@@ -25,5 +25,6 @@ api.onTunnel = (f) => ipc.on('tunnel:state', (_, id, on) => f(id, on));
 api.onMaximized = (f) => ipc.on('win:maximized', (_, v) => f(v));
 api.onDialog = (f) => ipc.on('ui:dialog', (_, id, o) => f(id, o));
 api.dialogAnswer = (id, n) => ipc.send('ui:dialog:answer', id, n);
+api.onUpdate = (f) => ipc.on('update:event', (_, k, v) => f(k, v));
 api.platform = process.platform;
 contextBridge.exposeInMainWorld('quickterm', api);
