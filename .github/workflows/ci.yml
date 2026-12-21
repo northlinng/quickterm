@@ -1,17 +1,104 @@
 name: CI
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  commit-messages:
+    name: Commit message policy
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out pull request commits
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
-          node-version: 20
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate commit subjects
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          subjects=$(git log --format=%s "$BASE_SHA..HEAD")
+          if [ -z "$subjects" ]; then
+            echo "No pull request commits found."
+            exit 0
+          fi
+
+          while IFS= read -r subject; do
+            [ -z "$subject" ] && continue
+            if [[ "$subject" =~ [А-Яа-яЁё] ]]; then
+              echo "::error::Commit subjects must be written in English: $subject"
+              exit 1
+            fi
+            if [[ ! "$subject" =~ ^(feat|fix|docs|test|refactor|perf|build|ci|chore|security|revert)(\([a-z0-9._/-]+\))?:[[:space:]].+ ]]; then
+              echo "::error::Use type(scope): imperative English summary. Invalid subject: $subject"
+              exit 1
+            fi
+          done <<< "$subjects"
+
+  unit-tests:
+    name: Unit tests (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [24, 26]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4
+        with:
+          node-version: ${{ matrix.node-version }}
           cache: npm
-      # скрипты не запускаем: Electron и node-pty для тестов не нужны
-      - run: npm ci --ignore-scripts
-      - run: npm test
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run tests
+        run: npm test
+
+  windows-build:
+    name: Windows package check
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run tests
+        run: npm test
+      - name: Build Windows packages
+        run: npm run dist
+      - name: Upload Windows build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+        with:
+          name: quickterm-windows-${{ github.sha }}
+          path: |
+            dist/QuickTerm-Setup-*.exe
+            dist/QuickTerm-Portable-*.exe
+          if-no-files-found: error
+          retention-days: 7

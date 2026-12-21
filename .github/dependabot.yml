@@ -1,0 +1,56 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 6
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      electron:
+        patterns:
+          - electron
+      electron-tooling:
+        patterns:
+          - electron-builder
+          - electron-updater
+          - "@electron/*"
+          - app-builder-lib
+          - builder-util-runtime
+      npm-dependencies:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - electron
+          - electron-builder
+          - electron-updater
+          - "@electron/*"
+          - app-builder-lib
+          - builder-util-runtime
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:30"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    labels:
+      - ci
+      - dependencies
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - "*"

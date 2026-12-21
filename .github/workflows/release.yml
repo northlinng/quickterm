@@ -1,31 +1,102 @@
 name: Release
+
 on:
   push:
-    tags: ['v*']
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  windows:
+  build:
+    name: Build and verify Windows release
     runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify tag matches package version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -ne "v$version") {
+            throw "Release tag $tag does not match package.json version $version."
+          }
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run tests
+        run: npm test
+      - name: Build Windows packages
+        run: npm run dist
+      - name: Verify release files and create checksums
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $requiredFiles = @(
+            "QuickTerm-Setup-$version.exe",
+            "QuickTerm-Portable-$version.exe",
+            "latest.yml"
+          )
+          foreach ($name in $requiredFiles) {
+            $path = Join-Path "dist" $name
+            if (-not (Test-Path $path -PathType Leaf)) {
+              throw "Required release file is missing: $path"
+            }
+          }
+          $executables = Get-ChildItem -Path "dist" -Filter "QuickTerm-*.exe" -File
+          $lines = foreach ($file in ($executables | Sort-Object Name)) {
+            $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          $lines | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding ascii
+      - name: Upload release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+        with:
+          name: quickterm-release-assets
+          path: |
+            dist/QuickTerm-Setup-*.exe
+            dist/QuickTerm-Portable-*.exe
+            dist/latest.yml
+            dist/*.blockmap
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    needs: build
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Download verified release assets
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v4
         with:
-          node-version: 22
-      # версия сборки берётся из тега, чтобы имя установщика не расходилось с релизом
-      - run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
-        shell: bash
-      - run: npm install
-      # Подпись кода: если в секретах репозитория есть сертификат (.pfx в base64 и пароль), electron-builder подпишет сборку сам.
-      # Без секретов сборка остаётся неподписанной
-      - run: npm run dist
-        env:
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-      - uses: softprops/action-gh-release@v2
+          name: quickterm-release-assets
+          path: release-assets
+      - name: Publish release
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v2
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            dist/*.exe
-            dist/latest.yml
-            dist/*.blockmap
+            release-assets/QuickTerm-Setup-*.exe
+            release-assets/QuickTerm-Portable-*.exe
+            release-assets/latest.yml
+            release-assets/*.blockmap
+            release-assets/SHA256SUMS.txt
