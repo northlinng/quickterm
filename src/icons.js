@@ -42,6 +42,7 @@ const ICONS = {
   arrowRight: '<path d="M5 12h14M12 5l7 7-7 7"/>',
   arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
+  autoqt: '<path d="m3 7 5 5-5 5"/><path d="M10 19h5"/><path d="M17.5 2.5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z"/>',
   bug: '<path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7.1v-1a3 3 0 0 1 6 0v1"/><rect x="6" y="7" width="12" height="14" rx="6"/><path d="M12 21v-9M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/>',
 };
 

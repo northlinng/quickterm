@@ -315,6 +315,7 @@ window.addEventListener('keydown', (e) => {
   if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === 'KeyB' && state.view === 'vault') { e.preventDefault(); toggleNav(); }
   if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === prefs.paletteKey) { e.preventDefault(); openPalette(); }
   if (e.ctrlKey && e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleCast(); }
+  if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyA' && active) { e.preventDefault(); toggleAutoQT(active); }
   if (e.key === 'Escape') { $('#menu').hidden = true; closeInspector(); }
 }, true);
 new ResizeObserver(() => layout()).observe($('#panes'));

@@ -379,3 +379,29 @@ li.dir .fi-name span{font-weight:700}
 .screen{overflow:hidden;padding:0}
 /* FitAddon вычитает отступы только у самого .xterm, поэтому отступ задаём ему, а не контейнеру */
 .screen .xterm{height:100%;padding:10px 12px 16px;box-sizing:border-box}
+
+/* AutoQT */
+.toolbar button.aqbtn{color:var(--accent);background:var(--soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);font-weight:600}
+.toolbar button.aqbtn:hover,.toolbar button.aqbtn.on{background:var(--accent);color:var(--on-accent)}
+.aq{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px}
+.aq[hidden]{display:none}
+.aq-row{display:flex;align-items:center;gap:6px}
+.aq-mark{color:var(--accent);display:grid;place-items:center}.aq-mark svg{width:20px;height:20px}
+.aq-in{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--text);font:13px inherit;font-family:inherit}
+.aq-in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.aq-row button{padding:5px 9px}.aq-go{background:var(--accent)!important;color:var(--on-accent)!important}
+.aq-res:empty{display:none}
+.aq-card{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--card);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:38vh;overflow:auto}
+.aq-card.warn{border-left-color:#ef6b6b}.aq-card.bad{border-left-color:#ef6b6b}.aq-card.ask{border-left-color:#e3b341}
+.aq-cmd{font:13px var(--mono);color:var(--accent);word-break:break-all;user-select:all}
+.aq-why{color:var(--dim)}
+.aq-tag{font-size:11px;color:#e3b341}
+.aq-warn{background:rgba(239,107,107,.14);border:1px solid rgba(239,107,107,.5);border-radius:8px;padding:7px 10px;color:var(--text)}.aq-warn b{color:#ef6b6b}
+.aq-parts summary{cursor:pointer;color:var(--dim);font-size:12px}
+.aq-part{display:flex;gap:10px;font-size:12px;padding:3px 0}.aq-part code{font:12px var(--mono);color:var(--accent);flex:none}.aq-part span{color:var(--dim)}
+.aq-acts,.aq-alts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.aq-hint{color:var(--dim);font-size:12px;margin-right:auto}
+.aq-alts>span{color:var(--dim);font-size:12px}
+.aq-chip{padding:3px 10px;border-radius:999px;font:12px var(--mono);background:var(--soft);color:var(--accent);border:1px solid transparent;cursor:pointer}.aq-chip:hover{border-color:var(--accent)}
+.aq-danger{background:#ef6b6b!important;color:#fff!important;border-color:transparent!important}
+.aq-know{border-color:#ef6b6b!important;color:#ef6b6b!important}
