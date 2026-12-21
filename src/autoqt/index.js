@@ -4,5 +4,6 @@ require('./lexicon.js');
 require('./recipes1.js');
 require('./recipes2.js');
 require('./recipes3.js');
+require('./recipes4.js');
 require('./docs.js');
 module.exports = require('./engine.js');

@@ -67,11 +67,25 @@ function toggleAutoQT(sid) {
     return note(r.risk >= 2 ? 'warn' : 'ok', ...lines, acts);
   }
 
+  function showHelp() {
+    const names = { proc: ['Процессы', 'Processes'], svc: ['Службы', 'Services'], pkg: ['Пакеты', 'Packages'], file: ['Файлы', 'Files'], sys: ['Система', 'System'], net: ['Сеть', 'Network'], user: ['Пользователи', 'Users'], fw: ['Фаервол', 'Firewall'], docker: ['Docker', 'Docker'], git: ['Git', 'Git'], web: ['Веб и сертификаты', 'Web and certificates'], sec: ['Безопасность', 'Security'], db: ['Базы данных', 'Databases'] };
+    const by = {};
+    for (const x of AQ.examples(aqLang())) (by[x.cat] = by[x.cat] || []).push(x.text);
+    const kids = [el('b', '', aqS('Опишите задачу словами, например:', 'Describe the task in plain words, for example:'))];
+    for (const [cat, list] of Object.entries(by)) {
+      const row = el('div', 'aq-alts');
+      row.append(el('span', '', (names[cat] || [cat, cat])[aqLang() === 'ru' ? 0 : 1] + ':'), ...list.sort(() => Math.random() - 0.5).slice(0, 3).map((t) => chip(t, () => useText(t, true))));
+      kids.push(row);
+    }
+    note('ask', ...kids);
+  }
+
   function ask() {
     const text = input.value.trim();
     if (!text) return;
     if (t.aqHist[t.aqHist.length - 1] !== text) t.aqHist.push(text);
     t.aqPos = t.aqHist.length;
+    if (/^(помощь|помоги|справка|что\s+(ты\s+)?умеешь|help|\?|what\s+can\s+you\s+do)$/i.test(text)) return void showHelp();
     const r = AQ.parse(text, ctx());
     if (r.ok) {
       if (r.risk >= 2 && !prefs.aqKnow) {

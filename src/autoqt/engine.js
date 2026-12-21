@@ -173,6 +173,7 @@
       }
       case 'url': { const t = tokens.find((x) => !x.used && /^(https?|ftp|git):\/\/|^git@/.test(x.raw)) || tokens.find((x) => !x.used && /^[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(x.raw)); if (t) v = take(t); break; }
       case 'size': if (prep.size) v = prep.size; break;
+      case 'sizeplain': if (prep.size) v = prep.size.slice(1); break;
       case 'days': if (prep.age && prep.age.d != null) v = String(prep.age.d); break;
       case 'mins': if (prep.age) v = String(prep.age.m != null ? prep.age.m : prep.age.d * 1440); break;
     }

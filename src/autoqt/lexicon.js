@@ -123,7 +123,7 @@
     C('cache', { ru: 'кэш= кеш= кэша= кеша=', en: 'cache' }, { soft: true }),
     C('cont', { ru: 'содержим', en: 'content contents' }),
     C('config', { ru: 'конфиг настройк', en: 'config configuration' }, { soft: true }),
-    C('undo', { ru: 'откат откати верни', en: 'undo revert rollback' }),
+    C('undo', { ru: 'откат откати верни отмен', en: 'undo revert rollback' }),
     C('sync', { ru: 'синхронизир', en: 'sync rsync=' }),
     C('f2b', { ru: 'фейл2бан фейлтубан', en: 'fail2ban=' }),
     C('unban', { ru: 'разбань разблокир', en: 'unban unblock' }),
