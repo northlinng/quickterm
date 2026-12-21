@@ -30,7 +30,7 @@ const FONTS = {
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
 const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, skin: 'north', seasonAsked: '', scheme: 'Northling Midnight', font: 'JetBrains Mono',
-  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, autoCheck: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '' };
+  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, autoCheck: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '', aqKnow: false, lang: 'auto' };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
 if (!SCHEMES[prefs.scheme]) prefs.scheme = DEFAULTS.scheme;
@@ -75,6 +75,7 @@ function setPref(key, value) {
   prefs[key] = value;
   try { localStorage.setItem('qt-prefs', JSON.stringify(prefs)); } catch {}
   applyPrefs();
+  if (key === 'lang') setTimeout(() => location.reload(), 120); // язык применяется при загрузке окна
 }
 
 // --- Построение страницы ---
@@ -155,6 +156,8 @@ function sBehavior(b) {
     srow('Копировать при выделении', chk('copyOnSelect'), 'Выделенный текст сразу попадает в буфер. Ctrl+Shift+C тоже работает'),
     srow('Анимации', chk('animations'), 'Плавные переходы, появление карточек и анимация подключения'),
     srow('Проверять обновления при запуске', chk('autoCheck'), 'Тихая проверка: плашка появится, только если вышла новая версия'),
+    srow('Язык', sel('lang', [['auto', 'Авто / Auto'], ['ru', 'Русский'], ['en', 'English']]), 'Язык интерфейса и подсказок AutoQT. Окно перезагрузится'),
+    srow('AutoQT: не предупреждать об опасных командах', chk('aqKnow'), 'Включается и кнопкой «Я знаю, что делаю» в подсказке AutoQT. Совсем разрушительные команды всё равно не собираются'),
     srow('Вставка правым кликом', chk('rightPaste'), 'Правый клик в терминале вставляет текст из буфера'),
     srow('Горячая клавиша палитры', sel('paletteKey', [['KeyK', 'Ctrl+K'], ['KeyP', 'Ctrl+P']]), 'Ctrl+K в bash и zsh стирает остаток строки, поэтому можно взять Ctrl+P'));
 }

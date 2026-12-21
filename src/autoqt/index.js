@@ -1,0 +1,7 @@
+// Загрузчик для Node (тесты и скрипты). В окне приложения файлы подключаются обычными <script>.
+globalThis.AQ = globalThis.AQ || {};
+require('./lexicon.js');
+require('./recipes1.js');
+require('./recipes2.js');
+require('./docs.js');
+module.exports = require('./engine.js');

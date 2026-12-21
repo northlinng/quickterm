@@ -37,7 +37,9 @@ async function openSession(h) {
     ...(h.local ? [] : [['Открыть SFTP', () => openSftp(h.id)]]), ['Закрыть', () => closeSession(sid)],
     ['Закрыть остальные', () => [...tabs.keys()].filter((id) => id !== sid).forEach(closeSession)],
   ]);
-  bar.append(el('span', 'title', h.name), el('span', 'grow'),
+  const aqBtn = h.local ? null : button('AutoQT', () => toggleAutoQT(sid), 'aqbtn', 'AutoQT: опишите задачу словами, получите команду (Ctrl+Shift+A)', 'autoqt');
+  t.aqBtn = aqBtn;
+  bar.append(el('span', 'title', h.name), el('span', 'grow'), ...(aqBtn ? [aqBtn] : []),
     button('', () => splitWith(h, 'row'), '', 'Разделить вертикально', 'columns'),
     button('', () => splitWith(h, 'column'), '', 'Разделить горизонтально', 'rows'),
     ...(h.local ? [] : [button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера', 'folder')]),
@@ -70,7 +72,7 @@ async function openSession(h) {
   term.onSelectionChange(() => { if (prefs.copyOnSelect) run(() => copySelection(term)); });
   term.attachCustomKeyEventHandler((e) => {
     const combo = e.ctrlKey && e.shiftKey && (e.code === 'KeyC' || e.code === 'KeyV');
-    const global = e.ctrlKey && (e.code === prefs.paletteKey || (e.altKey && e.code === 'KeyB'));
+    const global = e.ctrlKey && (e.code === prefs.paletteKey || (e.altKey && e.code === 'KeyB') || (e.shiftKey && e.code === 'KeyA'));
     if (global) return false;
     if (!combo) return true;
     e.preventDefault();
@@ -140,7 +142,7 @@ function closeSession(sid) {
   const t = tabs.get(sid);
   if (!t) return;
   qt.close(sid);
-  t.ro?.disconnect(); t.term.dispose(); t.node.remove(); t.btn.remove(); tabs.delete(sid);
+  t.ro?.disconnect(); clearInterval(t.aqTimer); t.term.dispose(); t.node.remove(); t.btn.remove(); tabs.delete(sid);
   if (active === sid) active = [...tabs.keys()].pop() || null;
   if (tabs.size < 2) split = cast = false;
   if (!tabs.size) $('#drawer').classList.remove('open');
