@@ -87,3 +87,14 @@ test('у каждого рецепта есть пояснение на двух
   const ids = AQ.RECIPES.map((r) => r.id);
   assert.strictEqual(new Set(ids).size, ids.length);
 });
+
+test('живые фразы сисадмина', () => {
+  const want = {
+    'освободи порт 8080': 'kill_port', 'stop all docker containers': 'docker_stop_all', 'сделай пользователя petya админом': 'sudo_give',
+    'удали логи старше 7 дней в /var/log': 'find_old', 'check disk usage': 'disk_free', 'кто сейчас на сервере': 'who_online',
+    'поставь docker': 'pkg_install', 'дай мне ip сервера': 'ip_local', 'restart apache2': 'svc_restart', 'show me the biggest files in /var': 'big_top',
+  };
+  for (const [t, id] of Object.entries(want)) { const r = AQ.parse(t, ctx); assert.ok(r.ok && r.id === id, t + ' => ' + JSON.stringify(r)); }
+  const c = AQ.parse('перезапусти nginx и проверь статус', ctx);
+  assert.ok(c.ok && c.cmd === 'systemctl restart nginx && systemctl status --no-pager nginx', JSON.stringify(c));
+});
