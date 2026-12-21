@@ -118,10 +118,12 @@
 
   // ---------- слоты ----------
   const NAMELIKE = /^[a-z0-9.*][\w.@:+*?-]*$/i;
-  const nameable = (t) => !t.used && !t.stop && (t.quoted || AQ.ALIAS[t.low] || (NAMELIKE.test(t.raw) && !/^\d+$/.test(t.raw) && (t.c.size === 0 || [...t.c].some((c) => NAMEABLE.has(c)))));
+  const GENERIC = /^(container|containers|контейнер[а-я]*|service|services|сервис[а-я]*|служб[а-я]*)$/;
+  const nameable = (t) => !t.used && !t.stop && !GENERIC.test(t.low) && (t.quoted || AQ.ALIAS[t.low] || (NAMELIKE.test(t.raw) && !/^\d+$/.test(t.raw) && (t.c.size === 0 || [...t.c].some((c) => NAMEABLE.has(c)))));
   const NAMEABLE = new Set(['docker', 'ssh', 'git', 'nginx', 'cron', 'cert', 'mem', 'dns', 'hostname']);
   const pathLike = (t) => !t.used && !t.stop && (t.quoted || AQ.ALIAS[t.low] || /[\/~]/.test(t.raw) || /^\.{1,2}$/.test(t.raw) || (NAMELIKE.test(t.raw) && !/^\d+$/.test(t.raw) && t.c.size === 0));
-  const NOUNS = new Set('service proc pkg file files dir docker image compose user group server sys os port site disk big hog kernel uptime hostname cpu mem everything now here home'.split(' '));
+  const NOUNS = new Set('service proc pkg file files dir docker image compose user group server sys os port site disk big hog f2b tmux kernel uptime hostname cpu mem everything now here home'.split(' '));
+  const TOOLS = new Set('f2b tmux tree hash backup db mount umount timer inode merge init stash sync'.split(' '));
   const hasC = (t, c) => t.c.has(c);
 
   function pick(tokens, pred, after, loose) {
@@ -144,7 +146,7 @@
     let v = null;
     switch (spec.t) {
       case 'name': { const t = pick(tokens, nameable, spec.after, vocab); if (t && !bad(t.raw)) v = take(t); break; }
-      case 'names': { const ok = (t) => !t.used && !t.stop && (t.quoted || AQ.ALIAS[t.low] || (/^[a-z][\w.+-]*$/i.test(t.raw) && ![...t.c].some((c) => vocab.has(c) || NOUNS.has(c) || SOFT.has(c)))); let l = tokens.filter(ok).filter((t) => !bad(t.raw)); if (l.length) v = l.map(take).join(' '); break; }
+      case 'names': { const ok = (t) => !t.used && !t.stop && (t.quoted || AQ.ALIAS[t.low] || (/^[a-z][\w.+-]*$/i.test(t.raw) && !GENERIC.test(t.low) && ([...t.c].some((c) => NAMEABLE.has(c)) || ![...t.c].some((c) => vocab.has(c) || NOUNS.has(c) || SOFT.has(c))))); let l = tokens.filter(ok).filter((t) => !bad(t.raw)); if (l.length) v = l.map(take).join(' '); break; }
       case 'path': {
         const here = tokens.find((t) => !t.used && hasC(t, 'here')), home = tokens.find((t) => !t.used && hasC(t, 'home'));
         const strict = (t) => pathLike(t) && /[\/.~]/.test(t.raw) && !/^\d+(\.\d+)*$/.test(t.raw);
@@ -209,7 +211,7 @@
     for (const t of tokens) for (const c of t.c) cset.add(c);
     if (r.mods) for (const [k, v] of Object.entries(pr.mods)) void k, void v;
     // группы сигналов: каждая группа удовлетворяется одним из понятий, один токен расходуется на группу
-    let matched = 0;
+    let matched = 0, toolBonus = 0;
     const groups = r.cues || [];
     const need = groups.filter((x) => !(typeof x === 'string' && x[0] === '$'));
     const pending = [];
@@ -217,9 +219,11 @@
       if (typeof gr === 'string' && gr[0] === '$') { pending.push(gr.slice(1)); continue; }
       const alts = Array.isArray(gr) ? gr : [gr];
       const tok = tokens.find((t) => !t.used && alts.some((a) => t.c.has(a)));
-      if (tok) { tok.used = true; matched++; }
+      if (tok) { tok.used = true; matched++; if ([...tok.c].some((c) => TOOLS.has(c))) toolBonus += 2; }
     }
-    const rxHit = (r.rx || []).some((x) => x.test(pr.low));
+    const rxM = (r.rx || []).map((x) => pr.low.match(x)).find(Boolean);
+    const rxHit = !!rxM;
+    const rxWords = rxM ? rxM[0] : '';
     const full = (need.length > 0 && matched === need.length) || rxHit;
     // слоты
     const vals = {}, raw = {};
@@ -236,12 +240,13 @@
       const inVocab = [...t.c].some((c) => vocab.has(c));
       const soft = [...t.c].every((c) => SOFT.has(c) || /^m_/.test(c));
       if (inVocab && (r.boost || []).some((b) => t.c.has(b))) boost++;
-      else if (!inVocab && !soft && !t.used) unused++;
+      else if (!inVocab && !soft && !t.used && !(rxWords && rxWords.includes(t.low))) unused++;
       else if (!inVocab && /^m_/.test([...t.c][0]) && !r.mods) unused += 0.2;
     }
     const leftover = tokens.filter((t) => nameable(t) && !t.used).length;
     let score = full ? 3 * (rxHit ? Math.max(need.length, 1) : matched) + boost + 1.2 * filled - 1.5 * unused - 0.35 * leftover : 0;
     if (rxHit) score += 5;
+    if (full) score += toolBonus;
     if (missing) score -= 2.2;
     return { full, matched, groups: need.length, score, raw, missing, filled, vocab: cset };
   }
@@ -315,7 +320,7 @@
       }
       const alts = full.slice(1).filter((x) => x.ev.score >= ev.score - 1.5 && !x.ev.missing).map((x) => build(x.r, x.ev, pr, ctx, lang).cmd).filter((c, i, a) => c !== cmd && a.indexOf(c) === i).slice(0, 2);
       const why = fill(pickL(r.why, lang), ev.raw);
-      return { ok: true, id: r.id, cat: r.cat, cmd, risk, why, warn: risk >= 2 ? fill(pickL(r.warn, lang) || '', ev.raw) : '', alts, mods: mods.map((m) => m[0]), os: family(ctx.os), osKnown: !!ctx.os };
+      return { ok: true, id: r.id, cat: r.cat, cmd, risk, why, slots: ev.raw, warn: risk >= 2 ? fill(pickL(r.warn, lang) || '', ev.raw) : '', alts, mods: mods.map((m) => m[0]), os: family(ctx.os), osKnown: !!ctx.os };
     }
     // ничего не подошло полностью: предлагаем похожее по частичному совпадению
     if (hasSignal) {
@@ -328,13 +333,19 @@
   }
 
   // фразы вида «обнови пакеты, потом перезагрузи» превращаются в цепочку через &&
-  const JOIN = /\s*(?:[,;]\s*)?(?:а\s+потом|и\s+потом|потом|затем|после\s+этого|после\s+чего|и\s+затем|and\s+then|then|after\s+that|afterwards)\s+/i;
+  const JOIN = /\s+(?:и|and)\s+(?=(?:проверь|покажи|запусти|перезапусти|останови|включи|выключи|обнови|установи|удали|создай|check|show|start|restart|stop|enable|disable|update|install|delete|create)[a-zа-я]*\s)|\s*(?:[,;]\s*)?(?:а\s+потом|и\s+потом|потом|затем|после\s+этого|после\s+чего|и\s+затем|and\s+then|then|after\s+that|afterwards)\s+/i;
   function parse(text, ctx = {}) {
     const t = String(text || '').trim();
     if (!t) return { ok: false, kind: 'unknown', msg: MSG.unknown[ctx.lang === 'en' ? 1 : 0] };
     const parts = t.split(JOIN).map((x) => x.trim()).filter(Boolean);
     if (parts.length < 2) return parseOne(t, ctx);
-    const res = parts.map((p) => parseOne(p, ctx));
+    const res = [];
+    for (const p of parts) {
+      let r = parseOne(p, ctx);
+      const prev = res[res.length - 1];
+      if (!r.ok && r.kind !== 'blocked' && prev && prev.ok && prev.slots && prev.slots.name) { const r2 = parseOne(p + ' ' + prev.slots.name, ctx); if (r2.ok) r = r2; }
+      res.push(r);
+    }
     const bad = res.find((x) => !x.ok);
     if (bad) return bad;
     return { ok: true, id: res.map((x) => x.id).join('+'), cat: res[0].cat, cmd: res.map((x) => x.cmd).join(' && '), risk: Math.max(...res.map((x) => x.risk)), why: res.map((x) => x.why).join(' → '), warn: res.map((x) => x.warn).filter(Boolean).join(' '), alts: [], mods: [], chain: res.length };
@@ -352,6 +363,7 @@
   }
 
   AQ._concepts = conceptsOf;
+  AQ._debug = (text, ctx = {}) => { const pr = pre(text), base = tokenize(text, pr, false), strip = tokenize(text, pr, true); return AQ.RECIPES.map((r) => ({ id: r.id, ev: evaluate(r, base, strip, pr, ctx) })).filter((x) => x.ev.score > -1).sort((a, b) => b.ev.score - a.ev.score).slice(0, 4).map((x) => `${x.id}:${x.ev.score.toFixed(1)}${x.ev.missing ? ' miss ' + x.ev.missing.n : ''}`); };
   AQ.parse = parse;
   AQ.explain = explain;
   AQ.family = family;
