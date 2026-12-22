@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Уязвимость
+  - name: Vulnerability
     url: https://github.com/northlinng/quickterm/security/advisories/new
-    about: О проблемах безопасности пиши приватно, не в публичных issue
+    about: Report security problems privately, not in public issues

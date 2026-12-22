@@ -1,7 +1,9 @@
-## Что изменилось
+## What changed
 
 
-## Как проверить
+## How to test
 
 
-- [ ] `npm test` проходит
+- [ ] `npm test` passes
+- [ ] No secrets or private keys in the diff
+- [ ] Docs and CHANGELOG updated if needed

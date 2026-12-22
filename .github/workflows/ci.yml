@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, unstable]
   pull_request:
 jobs:
   test:
@@ -12,6 +12,6 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      # скрипты не запускаем: Electron и node-pty для тестов не нужны
+      # skip install scripts: tests need neither Electron nor node-pty
       - run: npm ci --ignore-scripts
       - run: npm test

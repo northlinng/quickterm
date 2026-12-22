@@ -1,20 +1,25 @@
-# Как помочь проекту
+# Contributing
 
-Баги и идеи: [Issues](https://github.com/northlinng/quickterm/issues). Для багов пригодится кнопка «Скопировать инфо для баг-репорта» в «О программе».
+Bugs and ideas: [Issues](https://github.com/northlinng/quickterm/issues). For bugs, the "Copy bug report info" button in About is handy.
 
-## Запуск для разработки
-Нужен Node.js LTS.
+## Development setup
+Requires Node.js LTS.
 
     npm install
     npm start
     npm test
 
-Структура: `src/main.js` (процесс Electron, SSH, хранилище), `src/preload.js` (мост), остальные файлы в `src/` это интерфейс. Протокол синхронизации описан в `docs/SYNC.md`, на него есть тесты в `test/`.
+Layout: `src/main.js` (Electron process, SSH, storage), `src/preload.js` (bridge), the other files in `src/` are the UI. The sync protocol is described in `docs/SYNC.md` and covered by tests in `test/`.
 
-## Pull request
-- Небольшие правки лучше одним PR с понятным описанием.
-- Перед отправкой проверь `npm test`.
-- Секреты и приватные ключи в коммиты не добавляй.
+## Branches
+Day-to-day work lands on `unstable`. `main` only receives signed, reviewed changes (see `tools/promote.ps1` on Windows, `tools/promote.sh` elsewhere). Open pull requests against `unstable` unless a maintainer says otherwise.
 
-## Скриншоты и иконки
-`python3 tools/make-screenshots.py` пересобирает картинки для README, `python3 tools/make-icons.py` иконки из `build/icon-source.png`.
+## Pull requests
+- Prefer small, focused PRs with a clear description.
+- Run `npm test` before submitting.
+- Never commit secrets or private keys.
+- Commit messages are short and in English, in the form `[0.4.0+N] Short Title`.
+- GitHub-facing documentation (README, templates, workflows, docs) is written in English; Russian copies live next to them as `*.ru.md`.
+
+## Screenshots and icons
+`python3 tools/make-screenshots.py` rebuilds the README images, `python3 tools/make-icons.py` rebuilds the icons from `build/icon-source.png`.

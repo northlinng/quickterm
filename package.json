@@ -1,8 +1,8 @@
 {
   "name": "quickterm",
   "productName": "QuickTerm",
-  "version": "0.4.0",
-  "description": "Открытый SSH и SFTP клиент для Windows: терминал, файловый менеджер, ключи, туннели и синхронизация по фразе. Бесплатно, без подписок",
+  "version": "0.4.1",
+  "description": "Free, open-source SSH and SFTP client for Windows: terminal, file manager, keys, tunnels and sync by phrase. No subscriptions",
   "author": {
     "name": "northling",
     "email": "northlinng@icloud.com",

@@ -1,13 +1,13 @@
-# Безопасность
+# Security
 
-## Как QuickTerm хранит секреты
-- Пароли и пароли от ключей шифруются средствами Windows (DPAPI через `safeStorage` Electron) и лежат в профиле пользователя.
-- Секреты не отдаются в окно интерфейса: расшифровка и подключение выполняются в основном процессе.
-- Синхронизация: данные шифруются AES-256-GCM на устройстве, ключ выводится из фразы из 8 слов. Сервер (ntfy.sh или свой) видит только шифртекст. Подробности в [docs/SYNC.md](docs/SYNC.md).
-- Приложение не отправляет телеметрию. Единственные сетевые обращения кроме SSH: запрос к GitHub по кнопке «Проверить обновления» и ntfy при синхронизации.
+## How QuickTerm stores secrets
+- Passwords and key passphrases are encrypted with Windows (DPAPI via Electron `safeStorage`) and stored in the user profile.
+- Secrets are never handed to the UI window: decryption and connecting happen in the main process.
+- Sync: data is encrypted with AES-256-GCM on the device, and the key is derived from the 8-word phrase. The server (ntfy.sh or your own) only sees ciphertext. Details in [docs/SYNC.md](docs/SYNC.md).
+- The app sends no telemetry. The only network requests besides SSH are a GitHub request when you press "Check for updates" and ntfy during sync.
 
-## Сообщить об уязвимости
-Пожалуйста, не открывай публичный issue. Используй [приватное сообщение об уязвимости](https://github.com/northlinng/quickterm/security/advisories/new) в этом репозитории.
+## Reporting a vulnerability
+Please do not open a public issue. Use a [private vulnerability report](https://github.com/northlinng/quickterm/security/advisories/new) in this repository.
 
-## Поддерживаемые версии
-Исправления выходят в последнем релизе.
+## Supported versions
+Fixes ship in the latest release.

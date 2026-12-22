@@ -1,39 +1,47 @@
-# Изменения
+# Changelog
+
+**English** · [Русский](CHANGELOG.ru.md)
+
+## 0.4.1 — Documentation Rework
+- All GitHub-facing documentation is now English by default: README, CHANGELOG, SECURITY, CONTRIBUTING, code signing policy, sync protocol, issue and PR templates. Russian copies live next to them as `README.ru.md`, `CHANGELOG.ru.md`, `docs/SYNC.ru.md`.
+- README rewritten: AutoQT section, language switch, up-to-date roadmap.
+- New branch flow: work lands on `unstable`, `main` receives signed commits. `tools/promote.sh` and `tools/promote.ps1` re-sign and promote `unstable` to `main`.
+- CI also runs on `unstable`.
 
 ## 0.4.0 — AutoQT
-- **AutoQT**: пишете задачу своими словами («убить все процессы nginx», «сколько места на диске», «открой порт 80»), получаете готовую команду, которая печатается в терминал. Enter выполняет её, ничего не запускается само.
-- Это не нейросеть, а собственный движок на правилах: слова разбираются на понятия, из них собирается команда. Около 222 рецептов: процессы, службы, пакеты, файлы и папки, диски и монтирование, память, сеть и порты, пользователи и группы, SSH и fail2ban, фаервол, Docker и compose, Git, nginx и сертификаты, cron, tmux, бэкапы, rsync. Понимает падежи, опечатки, мат-усилители, цепочки через «потом»; подбирает менеджер пакетов (apt, dnf, pacman, apk, zypper) по ОС сервера и убирает `sudo` для root.
-- Не поняли: «Возможно, вы имели в виду…» с кликабельными примерами или «Не понял вас. Попробуйте ещё раз.». Не хватает данных: спросит, чего именно.
-- Под командой короткое пояснение и разбор по частям («Что это значит»), запасные варианты.
-- Опасные команды (удаление папок, перезагрузка, фаервол, откат коммита…) показывают предупреждение и не вставляются, пока вы не подтвердите. Кнопка «Я знаю, что делаю» выключает предупреждения (вернуть: Настройки → Поведение). Команды вроде удаления `/` или `/etc` не собираются никогда.
-- Напишите «помощь» в строке AutoQT: покажет категории и примеры, по клику выполнит.
-- Значок AutoQT в панели терминала, горячая клавиша `Ctrl+Shift+A`. Ввод защищён от подстановки в оболочку: значения экранируются.
-- **English**: интерфейс переведён полностью, язык выбирается в Настройках (Авто / Русский / English). AutoQT понимает русский и английский.
+- **AutoQT**: describe a task in your own words ("kill all nginx processes", "how much disk space is left", "open port 80") and get a ready command typed into the terminal. Enter runs it; nothing executes by itself.
+- It is not a neural network but a rule-based engine of our own: words are parsed into concepts and a command is assembled from them. About 222 recipes: processes, services, packages, files and folders, disks and mounts, memory, network and ports, users and groups, SSH and fail2ban, firewall, Docker and compose, Git, nginx and certificates, cron, tmux, backups, rsync. It copes with word forms, typos, profanity intensifiers and chains ("and then"); it picks the package manager (apt, dnf, pacman, apk, zypper) from the server OS and drops `sudo` for root.
+- When it does not understand: "Did you mean…" with clickable examples, or "Didn't get that. Try again.". When data is missing it asks for exactly what it needs.
+- Each command comes with a short explanation, a part-by-part breakdown ("What this means") and alternatives.
+- Dangerous commands (deleting folders, reboot, firewall, resetting commits…) show a warning and are not inserted until you confirm. "I know what I'm doing" turns the warnings off (restore: Settings → Behavior). Commands such as deleting `/` or `/etc` are never produced.
+- Type "help" in the AutoQT bar for categories and examples; click one to run it.
+- AutoQT icon in the terminal toolbar, shortcut `Ctrl+Shift+A`. Input is shell-injection safe: values are escaped.
+- **English**: the interface is fully translated; pick the language in Settings (Auto / Русский / English). AutoQT understands Russian and English.
 
 ## 0.3.5
-- Автообновление: плашка сверху при проверке («Проверить обновления» и тихая проверка при запуске). Нет новой версии, и плашка сама исчезает; есть, и она предлагает обновиться: скачивание с прогрессом и перезапуск. Для установленной версии; у Portable открывается страница релиза
-- Скины: Север, Закат, Мята, Неон, Лаванда, Сакура и сезонные Новый год (гирлянда, снег, шапка на логотипе) и Хэллоуин. У каждого своя цветовая схема терминала
-- SFTP переделан: шапки панелей, путь кликабельными частями (двойной клик, чтобы вписать руками), значки и цвета по типу файла, размер и дата изменения, сортировка, клавиатура (стрелки, Enter, Backspace, F2, Delete), подсветка при перетаскивании, плашки о копировании
-- Терминал: последняя строка больше не обрезается, в том числе в полноэкранном режиме. Размер пересчитывается при любом изменении окна, а отступ снизу задан правильно
-- Новогодняя шапка теперь лежит на левой части логотипа и крупнее
-- В сборке есть поддержка подписи кода (когда появится сертификат), добавлена [политика подписи](CODE_SIGNING_POLICY.md)
-- Вкладки: без системной полосы прокрутки, листаются колесом мыши
-- Название панели терминала жирным Nunito вместо моноширинного
+- Auto-update: a banner at the top during the check ("Check for updates" and a silent check at startup). No new version and the banner disappears; a new one and it offers to update, with a download progress bar and a restart. Installed builds only; Portable opens the release page
+- Skins: North, Sunset, Mint, Neon, Lavender, Sakura, plus seasonal New Year (garland, snow, a hat on the logo) and Halloween. Each has its own terminal color scheme
+- SFTP reworked: pane headers, clickable path segments (double-click to type by hand), icons and colors by file type, size and modified date, sorting, keyboard (arrows, Enter, Backspace, F2, Delete), drag-and-drop highlight, copy notifications
+- Terminal: the last line is no longer cut off, including in full screen. The size is recalculated on any window change and the bottom padding is correct
+- The New Year hat now sits on the left part of the logo and is larger
+- The build supports code signing (once a certificate exists); a [signing policy](CODE_SIGNING_POLICY.md) was added
+- Tabs: no system scrollbar, scroll with the mouse wheel
+- The terminal pane title is bold Nunito instead of monospace
 
 ## 0.3.4
-- Терминал рисует рамки и символы powerline сплошными линиями, встроен Nerd Font, ширина эмодзи по Unicode 11: zsh с powerlevel10k выглядит как в Termius
-- ОС сервера определяется сама, на карточке хоста её логотип и цвет (свой цвет можно задать)
-- Карточка хоста: клик подключает, при наведении панель «SFTP» и «Редактировать»
-- Свой заголовок окна со своими кнопками «свернуть / развернуть / закрыть», сворачиваемая боковая панель (Ctrl+B)
-- Все вопросы (синхронизация, отпечаток сервера, замена файла) показываются окнами приложения, а не системными окнами Windows
-- Карточка хоста: при наведении надписи уезжают вверх и выезжают кнопки
-- Анимации, экран подключения с понятной ошибкой и кнопкой «Повторить» (отключаются в настройках)
-- Меню хоста: переработанные кнопки, красная «Удалить»
-- Новая иконка, живой знак в «О программе» (попробуй кликнуть)
-- Синхронизация хостов, ключей, сниппетов и туннелей по фразе из 8 слов, [протокол](docs/SYNC.md)
+- The terminal draws box characters and powerline symbols as solid lines, Nerd Font is bundled, emoji width follows Unicode 11: zsh with powerlevel10k looks like in Termius
+- The server OS is detected automatically; the host card shows its logo and color (you can set your own color)
+- Host card: click to connect, hover for "SFTP" and "Edit"
+- Custom window title bar with its own minimize / maximize / close buttons, collapsible sidebar (Ctrl+B)
+- All questions (sync, server fingerprint, file replacement) appear in app dialogs instead of system Windows dialogs
+- Host card: on hover the labels slide up and the buttons slide in
+- Animations, a connection screen with a readable error and a "Retry" button (can be turned off in settings)
+- Host menu: reworked buttons, a red "Delete"
+- New icon, a living mark in About (try clicking it)
+- Sync of hosts, keys, snippets and tunnels with an 8-word phrase, [protocol](docs/SYNC.md)
 
 ## 0.3.3
-- Публичная страница проекта, автоописание релизов
+- Public project page, automatic release descriptions
 
 ## 0.3.2
-- Иконки в интерфейсе
+- Icons in the interface

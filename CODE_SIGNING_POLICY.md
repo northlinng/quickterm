@@ -1,19 +1,21 @@
-# Политика подписи кода
+# Code signing policy
 
-Сборки Windows для QuickTerm собираются в GitHub Actions из исходников этого репозитория по тегу `v*` (см. [release.yml](.github/workflows/release.yml)). Вручную на чьём-то компьютере релизы не собираются.
+QuickTerm's Windows builds are produced by GitHub Actions from the source in this repository when a `v*` tag is pushed (see [release.yml](.github/workflows/release.yml)). Releases are never built by hand on anyone's computer.
 
-**Статус:** сейчас релизы не подписаны сертификатом, поэтому SmartScreen показывает предупреждение. Подпись планируется через программу SignPath Foundation для открытых проектов или обычный сертификат. Как только она заработает, здесь появится точная формулировка.
+**Status:** releases are not signed with a certificate yet, so SmartScreen shows a warning. Signing is planned through the SignPath Foundation program for open-source projects, or with a regular certificate. Once it is working, the exact wording will appear here.
 
-## Роли
-| Роль | Кто |
+Commits are signed separately (SSH or GPG) when they are promoted to `main`; see `tools/promote.sh`.
+
+## Roles
+| Role | Who |
 | --- | --- |
-| Автор, ревьюер, утверждающий | [northling](https://github.com/northlinng) |
+| Author, reviewer, approver | [northling](https://github.com/northlinng) |
 
-Для входа в GitHub используется двухфакторная аутентификация.
+Two-factor authentication is required for the GitHub account.
 
-## Что приложение отправляет в сеть
-- Проверка обновлений обращается к GitHub (`api.github.com`) и скачивает релизы с GitHub. Отключается в «Настройки → Поведение».
-- Синхронизация по фразе работает только если пользователь сам её включил. Данные шифруются на устройстве (AES-256-GCM), через сервис ntfy.sh уходит только шифртекст.
-- Никаких других данных, телеметрии и аналитики QuickTerm не отправляет.
+## What the app sends over the network
+- The update check contacts GitHub (`api.github.com`) and downloads releases from GitHub. It can be turned off in Settings → Behavior.
+- Phrase sync works only if the user starts it. Data is encrypted on the device (AES-256-GCM); only ciphertext goes through ntfy.sh.
+- QuickTerm sends no other data, telemetry or analytics.
 
-Лицензия проекта: [MIT](LICENSE).
+Project license: [MIT](LICENSE).

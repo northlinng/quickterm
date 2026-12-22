@@ -12,12 +12,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # версия сборки берётся из тега, чтобы имя установщика не расходилось с релизом
+      # the build version comes from the tag so the installer name always matches the release
       - run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
         shell: bash
       - run: npm install
-      # Подпись кода: если в секретах репозитория есть сертификат (.pfx в base64 и пароль), electron-builder подпишет сборку сам.
-      # Без секретов сборка остаётся неподписанной
+      # Code signing: if the repository secrets hold a certificate (.pfx as base64 plus its password),
+      # electron-builder signs the build itself. Without the secrets the build stays unsigned
       - run: npm run dist
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}

@@ -1,8 +1,8 @@
 changelog:
   categories:
-    - title: Новое
+    - title: New
       labels: [enhancement, feature]
-    - title: Исправления
+    - title: Fixes
       labels: [bug, fix]
-    - title: Остальное
+    - title: Other
       labels: ['*']

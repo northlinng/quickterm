@@ -1,30 +1,30 @@
-name: Баг
-description: Что-то работает не так
+name: Bug
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: textarea
     id: what
     attributes:
-      label: Что случилось
-      description: Что ты делал, что ожидал и что получил. Скриншот поможет
+      label: What happened
+      description: What you did, what you expected and what you got. A screenshot helps
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Версия QuickTerm
-      description: Настройки, «О программе»
-      placeholder: "0.3.4"
+      label: QuickTerm version
+      description: Settings, About
+      placeholder: "0.4.0"
     validations:
       required: true
   - type: textarea
     id: info
     attributes:
-      label: Системная информация
-      description: В «О программе» нажми «Скопировать инфо для баг-репорта» и вставь сюда. Пароли и ключи туда не попадают
+      label: System info
+      description: In About, press "Copy bug report info" and paste it here. Passwords and keys are not included
       render: text
   - type: textarea
     id: server
     attributes:
-      label: Сервер
-      description: ОС и версия OpenSSH, если баг связан с подключением или SFTP
+      label: Server
+      description: OS and OpenSSH version, if the bug is about connecting or SFTP
