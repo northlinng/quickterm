@@ -6,6 +6,7 @@
 - All GitHub-facing documentation is now English by default: README, CHANGELOG, SECURITY, CONTRIBUTING, code signing policy, sync protocol, issue and PR templates. Russian copies live next to them as `README.ru.md`, `CHANGELOG.ru.md`, `docs/SYNC.ru.md`.
 - README rewritten: AutoQT section, language switch, up-to-date roadmap.
 - New branch flow: work lands on `unstable`, `main` receives signed commits. `tools/promote.sh` and `tools/promote.ps1` re-sign and promote `unstable` to `main`.
+- Fixed: the sync word list broke when the repository was checked out with Windows line endings (CRLF), which failed the Windows release build.
 - CI also runs on `unstable`.
 - Releases are automatic: when a new `version` in `package.json` reaches `main`, GitHub Actions builds the Windows packages, tags `vX.Y.Z` and publishes the release with notes taken from this changelog. No manual tags.
 

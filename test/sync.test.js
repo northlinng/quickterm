@@ -16,7 +16,8 @@ const VEC = {
 };
 
 test('список слов совпадает с BIP-39 English', () => {
-  const raw = fs.readFileSync(path.join(__dirname, '../src/sync/wordlist-en.txt'));
+  // на Windows git может превратить LF в CRLF: считаем хэш по нормализованному содержимому
+  const raw = Buffer.from(fs.readFileSync(path.join(__dirname, '../src/sync/wordlist-en.txt'), 'utf8').replace(/\r\n/g, '\n'));
   assert.equal(crypto.createHash('sha256').update(raw).digest('hex'), '2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda');
   assert.equal(sync.WORDS.length, 2048);
 });

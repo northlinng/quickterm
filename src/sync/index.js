@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const WORDS = fs.readFileSync(path.join(__dirname, 'wordlist-en.txt'), 'utf8').trim().split('\n');
+const WORDS = fs.readFileSync(path.join(__dirname, 'wordlist-en.txt'), 'utf8').trim().split(/\r?\n/).map(w => w.trim());
 const WORD_INDEX = new Map(WORDS.map((w, i) => [w, i]));
 const PHRASE_WORDS = 8;                         // 8 * 11 бит = 88 бит энтропии
 const ENTROPY_BYTES = 11;
