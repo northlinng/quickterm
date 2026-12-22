@@ -94,7 +94,7 @@ Requires Node.js LTS.
     npm install
     npm start
 
-Tests: `npm test`. Installer: `npm run dist` (output in `dist/`). Releases are built automatically when a `v*` tag is pushed.
+Tests: `npm test`. Installer: `npm run dist` (output in `dist/`). Releases are built and published automatically when a new version reaches `main`.
 If the local terminal fails to start: `npm run rebuild-pty`.
 
 ## Keyboard shortcuts

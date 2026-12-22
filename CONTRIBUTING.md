@@ -14,6 +14,9 @@ Layout: `src/main.js` (Electron process, SSH, storage), `src/preload.js` (bridge
 ## Branches
 Day-to-day work lands on `unstable`. `main` only receives signed, reviewed changes (see `tools/promote.ps1` on Windows, `tools/promote.sh` elsewhere). Open pull requests against `unstable` unless a maintainer says otherwise.
 
+## Releases
+Bump `version` in `package.json` (and `package-lock.json`), add a section for it to `CHANGELOG.md`, promote to `main`. The release workflow does the rest: build, tag `vX.Y.Z`, publish. A push to `main` without a new version releases nothing.
+
 ## Pull requests
 - Prefer small, focused PRs with a clear description.
 - Run `npm test` before submitting.

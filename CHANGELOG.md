@@ -7,6 +7,7 @@
 - README rewritten: AutoQT section, language switch, up-to-date roadmap.
 - New branch flow: work lands on `unstable`, `main` receives signed commits. `tools/promote.sh` and `tools/promote.ps1` re-sign and promote `unstable` to `main`.
 - CI also runs on `unstable`.
+- Releases are automatic: when a new `version` in `package.json` reaches `main`, GitHub Actions builds the Windows packages, tags `vX.Y.Z` and publishes the release with notes taken from this changelog. No manual tags.
 
 ## 0.4.0 — AutoQT
 - **AutoQT**: describe a task in your own words ("kill all nginx processes", "how much disk space is left", "open port 80") and get a ready command typed into the terminal. Enter runs it; nothing executes by itself.
