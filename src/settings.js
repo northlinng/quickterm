@@ -75,6 +75,7 @@ function setPref(key, value) {
   prefs[key] = value;
   try { localStorage.setItem('qt-prefs', JSON.stringify(prefs)); } catch {}
   applyPrefs();
+  if (key === 'autoCheck') qt.autoUpdate(!!value).catch(() => {});
   if (key === 'lang') setTimeout(() => location.reload(), 120); // язык применяется при загрузке окна
 }
 
@@ -155,7 +156,7 @@ function sBehavior(b) {
   b.append(
     srow('Копировать при выделении', chk('copyOnSelect'), 'Выделенный текст сразу попадает в буфер. Ctrl+Shift+C тоже работает'),
     srow('Анимации', chk('animations'), 'Плавные переходы, появление карточек и анимация подключения'),
-    srow('Проверять обновления при запуске', chk('autoCheck'), 'Тихая проверка: плашка появится, только если вышла новая версия'),
+    srow('Скачивать обновления в фоне', chk('autoCheck'), 'Новая версия качается сама и ставится при закрытии QuickTerm. Плашка предложит перезапустить сразу'),
     srow('Язык', sel('lang', [['auto', 'Авто / Auto'], ['ru', 'Русский'], ['en', 'English']]), 'Язык интерфейса и подсказок AutoQT. Окно перезагрузится'),
     srow('AutoQT: не предупреждать об опасных командах', chk('aqKnow'), 'Включается и кнопкой «Я знаю, что делаю» в подсказке AutoQT. Совсем разрушительные команды всё равно не собираются'),
     srow('Вставка правым кликом', chk('rightPaste'), 'Правый клик в терминале вставляет текст из буфера'),
@@ -231,11 +232,20 @@ function doUpdate(r) {
   qt.installUpdate().catch((e) => updBox.update({ kind: 'err', title: 'Не получилось обновить', text: cleanErr(e), progress: null, timeout: 0,
     actions: [['Открыть релиз', () => qt.openUrl(r.url)], ['Закрыть', (b) => b.close()]] }));
 }
+let readyShown = '';
 qt.onUpdate((k, v) => {
-  if (!updBox) return;
-  if (k === 'progress') updBox.update({ progress: v, text: v + '%' });
-  if (k === 'ready') updBox.update({ kind: 'ok', title: 'Обновление готово', text: 'Осталось перезапустить QuickTerm', progress: null,
-    actions: [['Перезапустить', () => qt.restartUpdate(), 'primary'], ['Потом', (b) => b.close()]] });
+  if (k === 'progress' && updBox) updBox.update({ progress: v, text: v + '%' });
+  if (k !== 'ready') return;
+  if (updBox) { // обновление запустили вручную из плашки
+    updBox.update({ kind: 'ok', title: 'Обновление готово', text: 'Осталось перезапустить QuickTerm', progress: null,
+      actions: [['Перезапустить', () => qt.restartUpdate(), 'primary'], ['Потом', (b) => b.close()]] });
+    return;
+  }
+  // фоновое обновление: один раз на версию, без навязчивости, само поставится при закрытии
+  if (readyShown === v) return;
+  readyShown = v;
+  updBox = toast({ kind: 'ok', title: 'Обновление готово', text: 'Установится при закрытии QuickTerm', timeout: 0,
+    actions: [['Перезапустить', () => qt.restartUpdate(), 'primary'], ['Потом', (b) => { b.close(); updBox = null; }]] });
 });
 function sAbout(b) {
   const c = el('div', 'about'), logo = el('div', 'big'), acts = el('div', 'row');

@@ -23,7 +23,9 @@ const send = (ch, ...a) => { if (win && !win.isDestroyed()) win.webContents.send
 const handle = (ch, fn) => ipcMain.handle(ch, (_, ...a) => fn(...a));
 
 function encrypt(text) {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error('Шифрование недоступно, секрет не сохранён');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error(process.platform === 'linux'
+    ? 'Шифрование недоступно: на Linux нужна связка ключей (gnome-keyring или KWallet). Секрет не сохранён'
+    : 'Шифрование недоступно, секрет не сохранён');
   return safeStorage.encryptString(text).toString('base64');
 }
 const decrypt = (s) => (s ? safeStorage.decryptString(Buffer.from(s, 'base64')) : undefined);
@@ -226,17 +228,18 @@ handle('app:open-url', (url) => {
   return shell.openExternal(url);
 });
 // Обновления: версию узнаём из GitHub, а скачивает и ставит electron-updater (нужен latest.yml в релизе)
-const { newer } = require('./update');
-const canSelfUpdate = () => app.isPackaged && process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_FILE;
-let updater;
+const { newer, canSelfUpdate: selfUpdatable } = require('./update');
+const canSelfUpdate = () => selfUpdatable({ platform: process.platform, packaged: app.isPackaged, portable: !!process.env.PORTABLE_EXECUTABLE_FILE, appImage: !!process.env.APPIMAGE });
+let updater, downloaded = null, bgTimer = null;
 function getUpdater() {
   if (updater !== undefined) return updater;
   try {
     updater = require('electron-updater').autoUpdater;
-    updater.autoDownload = false;
+    // Новая версия качается в фоне сама и ставится при закрытии приложения; окно только предлагает перезапуститься сразу
+    updater.autoDownload = true;
     updater.autoInstallOnAppQuit = true;
     updater.on('download-progress', (p) => win?.webContents.send('update:event', 'progress', Math.round(p.percent)));
-    updater.on('update-downloaded', () => win?.webContents.send('update:event', 'ready'));
+    updater.on('update-downloaded', (i) => { downloaded = i.version; win?.webContents.send('update:event', 'ready', i.version); });
   } catch { updater = null; }
   return updater;
 }
@@ -253,8 +256,20 @@ handle('app:update', async () => {
 handle('update:install', async () => {
   const u = canSelfUpdate() && getUpdater();
   if (!u) throw new Error('В этой сборке автообновление недоступно, скачай новую версию со страницы релиза');
-  await u.checkForUpdates();
-  await u.downloadUpdate();
+  if (downloaded) { win?.webContents.send('update:event', 'ready', downloaded); return; }
+  await u.checkForUpdates(); // autoDownload: загрузка стартует сама, прогресс и «готово» приходят событиями
+});
+// Фоновые обновления: первая проверка вскоре после запуска, дальше раз в несколько часов
+handle('update:auto', (on) => {
+  clearInterval(bgTimer); bgTimer = null;
+  const u = canSelfUpdate() && getUpdater();
+  if (!u) return false;
+  if (on) {
+    const check = () => { if (!downloaded) u.checkForUpdates().catch(() => {}); };
+    setTimeout(check, 15000);
+    bgTimer = setInterval(check, 3 * 3600 * 1000);
+  }
+  return true;
 });
 handle('update:restart', () => { getUpdater()?.quitAndInstall(false, true); });
 handle('app:info', () => [`QuickTerm ${app.getVersion()}`, `Electron ${process.versions.electron}`, `Chromium ${process.versions.chrome}`,
@@ -412,7 +427,7 @@ app.whenReady().then(() => {
     ...(process.platform === 'win32' ? { frame: false } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
-  win.removeMenu();
+  if (process.platform !== 'darwin') win.removeMenu(); // на macOS меню нужно для Cmd+C/V/Q
   const st = () => win.webContents.send('win:maximized', win.isMaximized());
   win.on('maximize', st); win.on('unmaximize', st);
   win.loadFile(path.join(__dirname, 'index.html'));

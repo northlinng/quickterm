@@ -1,15 +1,14 @@
 {
   "name": "quickterm",
   "productName": "QuickTerm",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Free, open-source SSH and SFTP client for Windows: terminal, file manager, keys, tunnels and sync by phrase. No subscriptions",
   "author": {
     "name": "northling",
-    "email": "northlinng@icloud.com",
-    "url": "https://github.com/northlinng"
+    "email": "northlinng@icloud.com"
   },
   "license": "MIT",
-  "homepage": "https://github.com/northlinng/quickterm#readme",
+  "homepage": "https://github.com/northlinng/quickterm",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/northlinng/quickterm.git"
@@ -34,7 +33,9 @@
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
     "rebuild-pty": "electron-rebuild -f -w node-pty",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "dependencies": {
     "@fontsource/cascadia-code": "^5.1.0",
@@ -97,7 +98,56 @@
         "owner": "northlinng",
         "repo": "quickterm"
       }
-    ]
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon-1024.png",
+      "category": "public.app-category.developer-tools",
+      "identity": "-",
+      "artifactName": "QuickTerm-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "QuickTerm-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon-1024.png",
+      "category": "Development;Network;",
+      "synopsis": "SSH and SFTP client",
+      "description": "Free, open-source SSH and SFTP client: terminal, file manager, keys, tunnels and sync by phrase.",
+      "executableName": "quickterm",
+      "artifactName": "QuickTerm-${version}-linux-${arch}.${ext}"
+    }
   },
   "optionalDependencies": {
     "node-pty": "^1.0.0"

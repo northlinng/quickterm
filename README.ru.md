@@ -5,14 +5,14 @@
   <img src="src/logo-light.png" alt="quickterm" width="420">
 </picture>
 
-**Бесплатный открытый SSH и SFTP клиент для Windows.**
+**Бесплатный открытый SSH и SFTP клиент для Windows, Linux и macOS.**
 Без подписок, аккаунтов и платных функций.
 
 [![Релиз](https://img.shields.io/github/v/release/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases/latest)
 [![Скачивания](https://img.shields.io/github/downloads/northlinng/quickterm/total?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/northlinng/quickterm/ci.yml?branch=main&style=flat-square&label=tests&labelColor=141a28)](https://github.com/northlinng/quickterm/actions/workflows/ci.yml)
 [![Лицензия](https://img.shields.io/github/license/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](LICENSE)
-![Windows](https://img.shields.io/badge/Windows-10%2B-9ebefc?style=flat-square&labelColor=141a28)
+![Платформы](https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-9ebefc?style=flat-square&labelColor=141a28)
 
 [English](README.md) · **Русский**
 
@@ -62,7 +62,7 @@
 **Интерфейс**
 - Русский и английский, выбор в настройках
 - Скины: восемь готовых (Север, Закат, Мята, Неон, Лаванда, Сакура и сезонные Новый год и Хэллоуин), тёмная, светлая и системная темы для «Севера», свой заголовок окна, сворачиваемая панель (`Ctrl+B`)
-- Автообновление: плашка сверху предлагает новую версию, скачивание и перезапуск в одно нажатие
+- Автообновление как у Discord и Steam: новая версия качается в фоне и ставится при закрытии, или сразу по кнопке «Перезапустить» в уведомлении
 - Плавные анимации, которые отключаются в настройках
 
 ## Синхронизация без аккаунтов
@@ -79,8 +79,15 @@
 - Подробности и как сообщить об уязвимости: [SECURITY.md](SECURITY.md)
 
 ## Установка
-1. Скачай `QuickTerm-Setup-<версия>.exe` (установщик) или `QuickTerm-Portable` (без установки) из [Releases](https://github.com/northlinng/quickterm/releases/latest).
-2. Сборки пока не подписаны сертификатом, поэтому SmartScreen может показать предупреждение: нажми «Подробнее», затем «Выполнить в любом случае». Исходники открыты, собрать можно самому.
+Скачай файл из [Releases](https://github.com/northlinng/quickterm/releases/latest):
+
+| Система | Файл | Заметки |
+| --- | --- | --- |
+| Windows 10+ (x64) | `QuickTerm-Setup-<версия>.exe` или `QuickTerm-Portable-<версия>.exe` | Скоро и через winget: `winget install northling.QuickTerm`, когда пакет примут |
+| Linux (x64, arm64) | `QuickTerm-<версия>-linux-<arch>.AppImage` или `.deb` | AppImage обновляется сам, deb нет. Чтобы сохранять пароли, нужна связка ключей (gnome-keyring или KWallet) |
+| macOS (Apple Silicon, Intel) | `QuickTerm-<версия>-mac-<arch>.dmg` | Пока без нотаризации: при первом запуске нажми на приложение правой кнопкой и выбери «Открыть». Сочетания клавиш с Cmd вместо Ctrl |
+
+Сборки пока не подписаны сертификатом, поэтому SmartScreen в Windows может показать предупреждение: нажми «Подробнее», затем «Выполнить в любом случае». Исходники открыты, собрать можно самому. К каждому релизу прилагается `SHA256SUMS.txt` для проверки.
 
 ## Запуск из исходников
 Нужен Node.js LTS.
@@ -88,7 +95,7 @@
     npm install
     npm start
 
-Тесты: `npm test`. Установщик: `npm run dist` (файлы появятся в `dist/`). Релиз собирается и публикуется сам, когда новая версия попадает в `main`.
+Тесты: `npm test`. Пакеты: `npm run dist` (Windows), `npm run dist:linux`, `npm run dist:mac` (каждый на своей ОС, файлы в `dist/`). Релиз собирается и публикуется сам, когда новая версия попадает в `main`.
 Если локальный терминал не запускается: `npm run rebuild-pty`.
 
 ## Горячие клавиши

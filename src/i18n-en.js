@@ -1,5 +1,9 @@
 // Английский перевод интерфейса: ключ — русская строка как в исходниках, значение — английская.
 const I18N_EN = {
+  "Скачивать обновления в фоне": "Download updates in the background",
+  "Новая версия качается сама и ставится при закрытии QuickTerm. Плашка предложит перезапустить сразу": "New versions download on their own and install when you close QuickTerm. A notification offers to restart right away",
+  "Установится при закрытии QuickTerm": "Will install when you close QuickTerm",
+  "Шифрование недоступно: на Linux нужна связка ключей (gnome-keyring или KWallet). Секрет не сохранён": "Encryption is unavailable: Linux needs a keyring (gnome-keyring or KWallet). The secret was not saved",
   "${dirs} ${dirs % 10 === 1 && dirs !== 11 ? 'папка' : (dirs % 10 >= 2 && dirs % 10 <= 4 && (dirs < 12 || dirs > 14)) ? 'папки' : 'папок'} · ${files} ${files % 10 === 1 && files !== 11 ? 'файл' : (files % 10 >= 2 && files % 10 <= 4 && (files < 12 || files > 14)) ? 'файла' : 'файлов'}": "${dirs} folders · ${files} files",
   "${n}: новых ${r.added}, обновится ${r.updated}": "${n}: ${r.added} new, ${r.updated} to update",
   "(копия)": "(copy)",

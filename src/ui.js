@@ -1,6 +1,8 @@
 // Общие помощники и состояние
 const qt = window.quickterm;
 if (qt.platform === 'win32') document.documentElement.classList.add('frameless');
+// Главный модификатор горячих клавиш: Cmd на macOS, Ctrl на остальных
+const MOD = (e) => (qt.platform === 'darwin' ? e.metaKey : e.ctrlKey);
 const $ = (s) => document.querySelector(s);
 function el(tag, cls, text) {
   return Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' });

@@ -13,4 +13,12 @@ function newer(a, b) {
   if (!y.pre) return false;
   return x.pre > y.pre;
 }
-module.exports = { parse, newer };
+// Где приложение умеет обновлять себя само: установщик Windows, AppImage на Linux, приложение macOS.
+// Portable, deb и запуск из исходников обновляются вручную
+function canSelfUpdate({ platform, packaged, portable, appImage }) {
+  if (!packaged) return false;
+  if (platform === 'win32') return !portable;
+  if (platform === 'linux') return !!appImage;
+  return platform === 'darwin';
+}
+module.exports = { parse, newer, canSelfUpdate };

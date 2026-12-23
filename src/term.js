@@ -71,8 +71,8 @@ async function openSession(h) {
   term.onResize((s) => qt.resize(sid, s));
   term.onSelectionChange(() => { if (prefs.copyOnSelect) run(() => copySelection(term)); });
   term.attachCustomKeyEventHandler((e) => {
-    const combo = e.ctrlKey && e.shiftKey && (e.code === 'KeyC' || e.code === 'KeyV');
-    const global = e.ctrlKey && (e.code === prefs.paletteKey || (e.altKey && e.code === 'KeyB') || (e.shiftKey && e.code === 'KeyA'));
+    const combo = MOD(e) && (qt.platform === 'darwin' || e.shiftKey) && (e.code === 'KeyC' || e.code === 'KeyV');
+    const global = MOD(e) && (e.code === prefs.paletteKey || (e.altKey && e.code === 'KeyB') || (e.shiftKey && e.code === 'KeyA'));
     if (global) return false;
     if (!combo) return true;
     e.preventDefault();

@@ -312,10 +312,10 @@ const syncNavToggle = () => {
 const toggleNav = () => { setPref('navCollapsed', !prefs.navCollapsed); syncNavToggle(); };
 $('#navToggle').onclick = toggleNav;
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === 'KeyB' && state.view === 'vault') { e.preventDefault(); toggleNav(); }
-  if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === prefs.paletteKey) { e.preventDefault(); openPalette(); }
-  if (e.ctrlKey && e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleCast(); }
-  if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyA' && active) { e.preventDefault(); toggleAutoQT(active); }
+  if (MOD(e) && !e.altKey && !e.shiftKey && e.code === 'KeyB' && state.view === 'vault') { e.preventDefault(); toggleNav(); }
+  if (MOD(e) && !e.altKey && !e.shiftKey && e.code === prefs.paletteKey) { e.preventDefault(); openPalette(); }
+  if (MOD(e) && e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleCast(); }
+  if (MOD(e) && e.shiftKey && !e.altKey && e.code === 'KeyA' && active) { e.preventDefault(); toggleAutoQT(active); }
   if (e.key === 'Escape') { $('#menu').hidden = true; closeInspector(); }
 }, true);
 new ResizeObserver(() => layout()).observe($('#panes'));
@@ -336,7 +336,8 @@ syncNavToggle();
 showView('vault');
 showPage('hosts');
 // Тихая проверка обновлений после запуска
-setTimeout(() => { if (prefs.autoCheck) checkUpdates(true); }, 4000);
+// Установленная сборка обновляется в фоне сама; для остальных (Portable, deb, из исходников) только плашка с новой версией
+qt.autoUpdate(!!prefs.autoCheck).then((bg) => { if (!bg) setTimeout(() => { if (prefs.autoCheck) checkUpdates(true); }, 4000); }).catch(() => {});
 // В декабре и начале января один раз предлагаем новогодний скин
 setTimeout(() => {
   const y = String(new Date().getFullYear());

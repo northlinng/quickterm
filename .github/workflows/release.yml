@@ -37,11 +37,18 @@ jobs:
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
 
-  windows:
-    name: Build Windows packages
+  build:
+    name: Build ${{ matrix.name }}
     needs: check
     if: needs.check.outputs.release == 'true'
-    runs-on: windows-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, script: dist, files: "dist/*.exe\ndist/*.blockmap\ndist/latest.yml" }
+          - { name: Linux, os: ubuntu-latest, script: "dist:linux", files: "dist/*.AppImage\ndist/*.deb\ndist/latest-linux*.yml" }
+          - { name: macOS, os: macos-latest, script: "dist:mac", files: "dist/*.dmg\ndist/*.zip\ndist/*.blockmap\ndist/latest-mac.yml" }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,32 +56,22 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
-      # Code signing: if the repository secrets hold a certificate (.pfx as base64 plus its password),
-      # electron-builder signs the build itself. Without the secrets the build stays unsigned
-      - run: npm run dist
+      # Windows code signing: if the repository secrets hold a certificate (.pfx as base64 plus its password),
+      # electron-builder signs the build itself. Without the secrets the build stays unsigned.
+      # macOS builds are ad-hoc signed (no Apple Developer certificate yet)
+      - run: npm run ${{ matrix.script }}
         env:
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-      - name: Checksums
-        shell: pwsh
-        run: |
-          $lines = Get-ChildItem dist -Filter "QuickTerm-*.exe" -File | Sort-Object Name | ForEach-Object {
-            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
-          }
-          $lines | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          CSC_LINK: ${{ matrix.os == 'windows-latest' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.os == 'windows-latest' && secrets.CSC_KEY_PASSWORD || '' }}
       - uses: actions/upload-artifact@v4
         with:
-          name: release-files
+          name: release-${{ matrix.name }}
           if-no-files-found: error
-          path: |
-            dist/*.exe
-            dist/latest.yml
-            dist/*.blockmap
-            dist/SHA256SUMS.txt
+          path: ${{ matrix.files }}
 
   publish:
     name: Publish release
-    needs: [check, windows]
+    needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -82,8 +79,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: release-files
+          pattern: release-*
+          merge-multiple: true
           path: release-files
+      - name: Checksums
+        run: |
+          cd release-files
+          sha256sum QuickTerm-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Release notes from CHANGELOG.md
         shell: bash
         env:
@@ -102,3 +105,21 @@ jobs:
           name: v${{ needs.check.outputs.version }}
           body_path: notes.md
           files: release-files/*
+
+  winget:
+    name: Submit to winget
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    # Needs the repository secret WINGET_TOKEN (classic PAT with public_repo) and a package that is
+    # already in microsoft/winget-pkgs; a failure here never affects the release itself
+    continue-on-error: true
+    env:
+      HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+    steps:
+      - if: env.HAS_TOKEN == 'true'
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: northling.QuickTerm
+          release-tag: v${{ needs.check.outputs.version }}
+          installers-regex: '^QuickTerm-Setup-.*\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}

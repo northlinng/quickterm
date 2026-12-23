@@ -5,14 +5,14 @@
   <img src="src/logo-light.png" alt="quickterm" width="420">
 </picture>
 
-**A free, open-source SSH and SFTP client for Windows.**
+**A free, open-source SSH and SFTP client for Windows, Linux and macOS.**
 No subscriptions, no accounts, no paid tiers.
 
 [![Release](https://img.shields.io/github/v/release/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/northlinng/quickterm/total?style=flat-square&color=9ebefc&labelColor=141a28)](https://github.com/northlinng/quickterm/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/northlinng/quickterm/ci.yml?branch=main&style=flat-square&label=tests&labelColor=141a28)](https://github.com/northlinng/quickterm/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/northlinng/quickterm?style=flat-square&color=9ebefc&labelColor=141a28)](LICENSE)
-![Windows](https://img.shields.io/badge/Windows-10%2B-9ebefc?style=flat-square&labelColor=141a28)
+![Platforms](https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-9ebefc?style=flat-square&labelColor=141a28)
 
 **English** · [Русский](README.ru.md)
 
@@ -58,7 +58,7 @@ Termius-level comfort without a subscription or a cloud. QuickTerm keeps everyth
 **Interface**
 - English and Russian, selectable in Settings (Auto follows your system language)
 - Skins: eight built in (North, Sunset, Mint, Neon, Lavender, Sakura, plus seasonal New Year and Halloween), dark, light and system themes for North, custom window title, collapsible sidebar (`Ctrl+B`)
-- Auto-update: a banner offers the new version, then downloads and restarts in one click
+- Auto-update like Discord or Steam: new versions download in the background and install when you close the app, or right away with one click on the "Restart" notification
 - Smooth animations, which can be turned off in settings
 
 ## AutoQT
@@ -85,8 +85,15 @@ Press "Send" on one device, get a phrase of 8 words, type it on another, and you
 - Details and how to report a vulnerability: [SECURITY.md](SECURITY.md)
 
 ## Install
-1. Download `QuickTerm-Setup-<version>.exe` (installer) or `QuickTerm-Portable` (no install) from [Releases](https://github.com/northlinng/quickterm/releases/latest).
-2. Builds are not code-signed yet, so SmartScreen may warn you: click "More info", then "Run anyway". The source is open, so you can build it yourself.
+Download from [Releases](https://github.com/northlinng/quickterm/releases/latest):
+
+| System | File | Notes |
+| --- | --- | --- |
+| Windows 10+ (x64) | `QuickTerm-Setup-<version>.exe` or `QuickTerm-Portable-<version>.exe` | Also available through winget: `winget install northling.QuickTerm` once the package is accepted |
+| Linux (x64, arm64) | `QuickTerm-<version>-linux-<arch>.AppImage` or `.deb` | The AppImage updates itself; the deb does not. Saving passwords needs a keyring (gnome-keyring or KWallet) |
+| macOS (Apple Silicon, Intel) | `QuickTerm-<version>-mac-<arch>.dmg` | Not notarized yet: on first launch right-click the app and choose Open. Shortcuts use Cmd instead of Ctrl |
+
+Builds are not code-signed yet, so Windows SmartScreen may warn you: click "More info", then "Run anyway". The source is open, so you can build it yourself. Every release ships `SHA256SUMS.txt` if you want to verify the download.
 
 ## Build from source
 Requires Node.js LTS.
@@ -94,13 +101,13 @@ Requires Node.js LTS.
     npm install
     npm start
 
-Tests: `npm test`. Installer: `npm run dist` (output in `dist/`). Releases are built and published automatically when a new version reaches `main`.
+Tests: `npm test`. Packages: `npm run dist` (Windows), `npm run dist:linux`, `npm run dist:mac` (each on its own OS, output in `dist/`). Releases are built and published automatically when a new version reaches `main`.
 If the local terminal fails to start: `npm run rebuild-pty`.
 
 ## Keyboard shortcuts
 | Keys | Action |
 | --- | --- |
-| `Ctrl+K` (or `Ctrl+P`) | command palette |
+| `Ctrl+K` (or `Ctrl+P`) | command palette (`Cmd` instead of `Ctrl` on macOS) |
 | `Ctrl+B` | collapse or expand the sidebar |
 | `Ctrl+Alt+B` | broadcast input to all terminals |
 | `Ctrl+Shift+C` / `V` | copy and paste |

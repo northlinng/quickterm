@@ -2,6 +2,13 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.4.2 — Linux, macOS and background updates
+- **Linux and macOS** builds, identical to Windows: AppImage and deb (x64, arm64) for Linux, dmg and zip (Intel and Apple Silicon) for macOS. Every release now ships all of them, and the app updates itself everywhere it can: Windows installer, Linux AppImage, macOS app. Portable and deb update manually.
+- **Background updates, like Discord or Steam**: the app checks a few seconds after launch and every few hours, downloads the new version quietly and installs it when you close QuickTerm. A "Restart" notification appears once per version if you want it right away. The setting is now "Download updates in the background".
+- macOS: Cmd replaces Ctrl in shortcuts, the system menu is kept so Cmd+C/V/Q work. macOS builds are ad-hoc signed only, so the first launch needs right-click, Open.
+- Linux: if no keyring (gnome-keyring or KWallet) is running, saving a password now says so.
+- The release workflow builds all three systems, adds `SHA256SUMS.txt`, and opens a winget update PR when the `WINGET_TOKEN` secret is set. CI tests run on Ubuntu and Windows.
+
 ## 0.4.1 — Documentation Rework
 - All GitHub-facing documentation is now English by default: README, CHANGELOG, SECURITY, CONTRIBUTING, code signing policy, sync protocol, issue and PR templates. Russian copies live next to them as `README.ru.md`, `CHANGELOG.ru.md`, `docs/SYNC.ru.md`.
 - README rewritten: AutoQT section, language switch, up-to-date roadmap.
