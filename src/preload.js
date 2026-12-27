@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer: ipc } = require('electron');
+const { contextBridge, ipcRenderer: ipc, webUtils } = require('electron');
 const api = {};
 const invoke = {
   hosts: 'hosts:list', saveHost: 'hosts:save', removeHost: 'hosts:remove',
@@ -12,6 +12,8 @@ const invoke = {
   winMin: 'win:min', winMax: 'win:max', winClose: 'win:close', winState: 'win:state',
   version: 'app:version', installUpdate: 'update:install', restartUpdate: 'update:restart', autoUpdate: 'update:auto',
   open: 'ssh:open', ping: 'ssh:ping',
+  exportConfig: 'cfg:export', scanSource: 'cfg:scan', openConfig: 'cfg:open', dropFiles: 'drop:files', openConfigPath: 'cfg:open-path', addHosts: 'cfg:add',
+  readFile: 'fs:read', writeFile: 'fs:write', upload: 'fs:upload', metricsSet: 'metrics:set', changelog: 'app:changelog',
   list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
 };
 for (const [name, ch] of Object.entries(invoke)) api[name] = (...a) => ipc.invoke(ch, ...a);
@@ -26,5 +28,10 @@ api.onMaximized = (f) => ipc.on('win:maximized', (_, v) => f(v));
 api.onDialog = (f) => ipc.on('ui:dialog', (_, id, o) => f(id, o));
 api.dialogAnswer = (id, n) => ipc.send('ui:dialog:answer', id, n);
 api.onUpdate = (f) => ipc.on('update:event', (_, k, v) => f(k, v));
+api.prefetch = (...a) => ipc.send('fs:prefetch', ...a);
+api.dragOut = (...a) => ipc.send('fs:dragout', ...a);
+api.onDragState = (f) => ipc.on('fs:dragstate', (_, n, st, m) => f(n, st, m));
+api.onMetrics = (f) => ipc.on('metrics:data', (_, sid, m) => f(sid, m));
+api.pathsOf = (files) => Array.from(files).map((f) => webUtils.getPathForFile(f)).filter(Boolean);
 api.platform = process.platform;
 contextBridge.exposeInMainWorld('quickterm', api);

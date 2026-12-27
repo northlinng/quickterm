@@ -60,6 +60,40 @@ function crumbs(p) {
 const hostOf = (side) => (side === 'remote' ? panes.remote.hostId : '');
 const joinPath = (p, name) => p.dir + (/[\\/]$/.test(p.dir) ? '' : (p.dir.includes('\\') && !p.dir.includes('/') ? '\\' : '/')) + name;
 
+let nativeDrag = false;
+// Принимаем перетаскивание с другой панели и файлы из проводника (последние только на панель сервера)
+const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+const acceptsDrop = (e, side) => (dragFrom && dragFrom !== side) || (!dragFrom && side === 'remote' && hasFiles(e));
+function dropOn(e, side, intoDir) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelectorAll('.fm.drop, .fl li.dropdir').forEach((x) => x.classList.remove('drop', 'dropdir'));
+  const from = dragFrom;
+  dragFrom = null; nativeDrag = false;
+  if (from && from !== side) return run(() => copyItem(from, intoDir));
+  if (side === 'remote' && e.dataTransfer.files.length) return run(() => uploadPaths(qt.pathsOf(e.dataTransfer.files), intoDir || panes.remote.dir));
+}
+async function uploadPaths(paths, dir) {
+  const { hostId } = panes.remote;
+  if (!hostId) return status('Сначала выбери сервер');
+  if (!paths.length) return;
+  const label = paths.length === 1 ? paths[0].split(/[\\/]/).pop() : `${paths.length} шт.`;
+  const t = toast({ kind: 'busy', title: `Загружаю «${label}»`, text: 'на сервер' });
+  try {
+    const n = await qt.upload(hostId, paths, dir);
+    t.update({ kind: 'ok', title: n ? 'Загружено' : 'Ничего не загружено', text: label, timeout: 2500 });
+  } catch (e) { t.update({ kind: 'err', title: 'Не получилось загрузить', text: cleanErr(e), timeout: 7000 }); return; }
+  await listDir('remote');
+}
+// Файл с сервера тянут в проводник: пока он скачивается, показываем плашку
+let dragToast = null;
+qt.onDragState((name, st, msg) => {
+  if (st === 'wait') dragToast = toast({ kind: 'busy', title: `Готовлю «${name}» для перетаскивания` });
+  else if (st === 'ready') { dragToast?.update({ kind: 'ok', title: 'Файл готов', text: `Возьми «${name}» ещё раз и перетащи`, timeout: 3500 }); dragToast = null; }
+  else { (dragToast || toast()).update({ kind: 'err', title: 'Не получилось подготовить файл', text: msg, timeout: 6000 }); dragToast = null; }
+});
+window.addEventListener('mousedown', () => { if (nativeDrag) { dragFrom = null; nativeDrag = false; } }, true);
+
 for (const [side, p] of Object.entries(panes)) {
   const node = el('section', 'fm'), head = el('div', 'fm-head'), bar = el('div', 'fm-bar');
   const chip = el('b', 'fm-chip'), ttl = el('div', 'fm-ttl');
@@ -111,15 +145,9 @@ for (const [side, p] of Object.entries(panes)) {
   p.foot = el('div', 'fm-foot');
   node.append(head, bar, cols, p.list, p.foot);
   node.dataset.drop = side === 'local' ? 'Отпусти, чтобы скачать сюда' : 'Отпусти, чтобы загрузить на сервер';
-  node.ondragover = (e) => { if (dragFrom && dragFrom !== side) { e.preventDefault(); node.classList.add('drop'); } };
+  node.ondragover = (e) => { if (acceptsDrop(e, side)) { e.preventDefault(); node.classList.add('drop'); } };
   node.ondragleave = (e) => { if (!node.contains(e.relatedTarget)) node.classList.remove('drop'); };
-  node.ondrop = (e) => {
-    e.preventDefault();
-    node.classList.remove('drop');
-    const from = dragFrom;
-    dragFrom = null;
-    if (from && from !== side) run(() => copyItem(from));
-  };
+  node.ondrop = (e) => dropOn(e, side, null);
   p.node = node;
   $('#sftp').append(node);
   updateButtons(side);
@@ -198,13 +226,24 @@ function draw(side, fresh) {
       li.append(name, el('div', 'fi-size', f.dir ? '' : fmt(f.size)), el('div', 'fi-date', fmtDate(f.mtime)));
       if (p.selected?.name === f.name) li.classList.add('on');
       li.onclick = () => { setSelected(side, f); p.list.focus({ preventScroll: true }); };
-      li.ondblclick = () => run(() => (f.dir ? listDir(side, joinPath(p, f.name)) : copyItem(side)));
+      li.ondblclick = () => run(() => (f.dir ? listDir(side, joinPath(p, f.name)) : openFile(side, f)));
       li.draggable = true;
-      li.ondragstart = (e) => { setSelected(side, f); dragFrom = side; e.dataTransfer.setData('text/plain', side); e.dataTransfer.effectAllowed = 'copy'; };
-      li.ondragend = () => { dragFrom = null; document.querySelectorAll('.fm.drop').forEach((x) => x.classList.remove('drop')); };
+      li.onmousedown = (e) => { if (side === 'remote' && e.button === 0 && !f.dir) qt.prefetch(p.hostId, p.dir, f.name, f.size); };
+      li.ondragstart = (e) => {
+        setSelected(side, f); dragFrom = side;
+        if (side === 'remote') { e.preventDefault(); nativeDrag = true; qt.dragOut(p.hostId, p.dir, f.name); return; } // системное перетаскивание в проводник
+        e.dataTransfer.setData('text/plain', side); e.dataTransfer.effectAllowed = 'copy';
+      };
+      li.ondragend = () => { dragFrom = null; document.querySelectorAll('.fm.drop, .fl li.dropdir').forEach((x) => x.classList.remove('drop', 'dropdir')); };
+      if (f.dir) { // папку можно выбрать целью: бросил на неё, и файлы легли внутрь
+        li.ondragover = (e) => { if (acceptsDrop(e, side)) { e.preventDefault(); e.stopPropagation(); li.classList.add('dropdir'); } };
+        li.ondragleave = () => li.classList.remove('dropdir');
+        li.ondrop = (e) => dropOn(e, side, joinPath(p, f.name));
+      }
       li.oncontextmenu = (e) => {
         setSelected(side, f);
-        menu(e, [[side === 'local' ? 'Загрузить на сервер' : 'Скачать на компьютер', () => run(() => copyItem(side))],
+        menu(e, [...(f.dir ? [] : [['Редактировать', () => run(() => editItem(side, f))]]),
+          [side === 'local' ? 'Загрузить на сервер' : 'Скачать на компьютер', () => run(() => copyItem(side))],
           ['Переименовать', () => run(() => renameItem(side))], ['Удалить', () => run(() => removeItem(side))]]);
       };
       return li;
@@ -243,7 +282,8 @@ function keyNav(side, e) {
     p.list.querySelector(`li[data-name="${CSS.escape(f.name)}"]`)?.scrollIntoView({ block: 'nearest' });
   };
   const act = { ArrowDown: () => go(at + 1), ArrowUp: () => go(at < 0 ? 0 : at - 1), Home: () => go(0), End: () => go(items.length - 1),
-    Enter: () => p.selected && run(() => (p.selected.dir ? listDir(side, joinPath(p, p.selected.name)) : copyItem(side))),
+    Enter: () => p.selected && run(() => (p.selected.dir ? listDir(side, joinPath(p, p.selected.name)) : openFile(side, p.selected))),
+    F4: () => p.selected && !p.selected.dir && run(() => editItem(side, p.selected)),
     Backspace: () => run(() => listDir(side, p.parent)), F2: () => run(() => renameItem(side)), Delete: () => run(() => removeItem(side)) }[e.key];
   if (act) { e.preventDefault(); act(); }
 }
@@ -274,13 +314,20 @@ async function removeItem(side) {
   await qt.remove(hostOf(side), panes[side].dir, f.name, f.dir);
   await listDir(side);
 }
-async function copyItem(from) {
-  const f = selected(from), { hostId, dir } = panes.remote;
+// Двойной щелчок: понятный текст открываем в редакторе, всё остальное копируем на другую сторону
+async function openFile(side, f) { return looksEditable(f) ? editItem(side, f) : copyItem(side); }
+function editItem(side, f) {
+  const p = panes[side];
+  return editFile(hostOf(side), p.dir, f.name, side === 'remote' ? `${panes.remote.subEl.textContent}:${p.dir}` : p.dir);
+}
+async function copyItem(from, intoDir) {
+  const f = selected(from), { hostId } = panes.remote, dir = from === 'local' ? (intoDir || panes.remote.dir) : panes.remote.dir;
+  const localDir = from === 'remote' ? (intoDir || panes.local.dir) : panes.local.dir;
   if (!f) return;
   if (!hostId) return status('Сначала выбери сервер');
   const t = toast({ kind: 'busy', title: 'Копирую «' + f.name + '»', text: from === 'local' ? 'на сервер' : 'на этот компьютер' });
   try {
-    await qt.copy(hostId, from === 'local', panes.local.dir, dir, f.name);
+    await qt.copy(hostId, from === 'local', localDir, dir, f.name);
   } catch (e) {
     t.update({ kind: 'err', title: 'Не получилось скопировать', text: cleanErr(e), timeout: 7000 });
     return;

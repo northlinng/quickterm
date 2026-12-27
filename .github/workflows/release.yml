@@ -45,7 +45,7 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { name: Windows, os: windows-latest, script: dist, files: "dist/*.exe\ndist/*.blockmap\ndist/latest.yml" }
+          - { name: Windows, os: windows-latest, script: dist, files: "dist/*.exe\ndist/*.blockmap\ndist/latest.yml\ndist/patch/*" }
           - { name: Linux, os: ubuntu-latest, script: "dist:linux", files: "dist/*.AppImage\ndist/*.deb\ndist/latest-linux*.yml" }
           - { name: macOS, os: macos-latest, script: "dist:mac", files: "dist/*.dmg\ndist/*.zip\ndist/*.blockmap\ndist/latest-mac.yml" }
     runs-on: ${{ matrix.os }}
@@ -65,6 +65,10 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      # In-place update: only app.asar is downloaded and swapped after exit, no installer runs (src/patch-update.js)
+      - name: App patch (in-place update)
+        if: matrix.os == 'windows-latest'
+        run: node tools/make-app-patch.js dist/win-unpacked/resources/app.asar dist/patch
       - name: Build macOS or Linux
         if: matrix.os != 'windows-latest'
         run: npm run ${{ matrix.script }}

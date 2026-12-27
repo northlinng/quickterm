@@ -23,7 +23,7 @@ function enhance(term) {
 
 async function openSession(h) {
   const sid = crypto.randomUUID();
-  const node = el('div', 'term'), screen = el('div', 'screen'), bar = el('div', 'toolbar');
+  const node = el('div', 'term'), screen = el('div', 'screen'), bar = el('div', 'toolbar'), tmain = el('div', 'tmain');
   const btn = el('button', 'tab'), dot = el('span', 'dot');
   const term = new Terminal(termOptions());
   const fit = new FitAddon.FitAddon();
@@ -47,7 +47,10 @@ async function openSession(h) {
     button('Очистить', () => term.clear(), '', 'Очистить экран', 'eraser'),
     button('', () => toggleDrawer(sid), '', 'Сниппеты', 'code'),
     button('', () => closeSession(sid), '', 'Закрыть панель', 'x'));
-  node.append(bar, screen);
+  tmain.append(screen);
+  t.tmain = tmain;
+  node.append(bar, tmain);
+  if (!h.local) { addToolbarExtras(sid, t, bar); mountMetrics(sid, t); }
   if (!h.local) t.veil = veil(node, h);
   node.oncontextmenu = (e) => { if (!prefs.rightPaste) return; e.preventDefault(); run(async () => term.paste(await qt.clipRead())); };
   node.onmousedown = () => { if (active !== sid) { active = sid; layout(); } };
@@ -66,6 +69,7 @@ async function openSession(h) {
     raf = requestAnimationFrame(() => { if (!node.hidden && term.element && screen.clientHeight) { try { fit.fit(); } catch {} } });
   });
   t.ro.observe(screen);
+  if (!h.local) mountExplain(sid, t);
   layout();
   term.onData((d) => send(sid, d));
   term.onResize((s) => qt.resize(sid, s));
@@ -87,6 +91,7 @@ async function start(sid) {
   status(h.local ? `Запускаю ${h.name}…` : `Подключаюсь к ${h.host}…`);
   try {
     const size = { cols: t.term.cols, rows: t.term.rows };
+    t.mbarOn = false;
     await (h.local ? qt.openLocal(sid, h.shell, size) : qt.open(sid, h.id, size));
     if (!tabs.has(sid)) return;
     t.online = true;
@@ -94,6 +99,7 @@ async function start(sid) {
     status(h.local ? `Локальный терминал: ${h.name}` : `Подключено: ${h.user}@${h.host}`);
     const snip = state.snippets.find((s) => s.title === h.startSnippet);
     if (snip) qt.input(sid, snip.cmd + '\r');
+    if (!h.local && prefs.metrics) setMetrics(sid, true);
     layout();
     ping();
   } catch (e) {

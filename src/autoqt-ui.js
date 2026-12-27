@@ -31,7 +31,7 @@ function toggleAutoQT(sid) {
   mark.classList.add('aq-mark');
   row.append(mark, input, go, close);
   box.append(row, res);
-  t.node.append(box);
+  t.node.insertBefore(box, t.mbar || null);
   t.aq = box; t.aqInput = input; t.aqRes = res; t.aqHist = []; t.aqPos = 0;
   t.aqBtn && t.aqBtn.classList.add('on');
 

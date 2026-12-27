@@ -2,6 +2,17 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.4.3 — Updates without installers, drag and drop, editor
+- **In-place updates**: on Windows the app now updates itself without launching the installer. A release ships a small patch of the app code (`QuickTerm-app-<version>.asar.gz` plus a manifest); QuickTerm downloads it in the background, checks the SHA-512, and swaps the files while it restarts, with automatic rollback if anything goes wrong. If a release changes Electron itself, the app falls back to a silent full update, still without the installer wizard. Linux AppImage and macOS keep their own updaters.
+- **Import and export** (Settings → Import and export): export hosts, keys, snippets and tunnels into one file, optionally encrypted with a password (scrypt + AES-256-GCM). Import from OpenSSH config, PuTTY, WinSCP, FileZilla (SFTP only), MobaXterm, CSV (including the Termius template), or a QuickTerm file, with a preview where duplicates are marked and unchecked. Passwords from other apps are not imported. Termius has no export of its own, so move hosts through its CSV template or `~/.ssh/config`, and save keys from its Keychain as files.
+- **Keys by drag and drop**: drop private keys (or host lists) anywhere on the window and they land in the keychain; keys with a passphrase ask for it.
+- **Drag and drop in SFTP**: drag files from Explorer or Finder onto the server pane (or straight onto a folder), and drag files from the server out to Explorer. A file bigger than 32 MB needs a second drag while it is being prepared.
+- **Editor in SFTP**: double-click a config or text file, or press `F4`, to edit it right on the server. Line numbers, find (`Ctrl+F`), `Ctrl+S` to save, line endings and BOM preserved, and a warning if the file changed on the server in the meantime.
+- **Server metrics** (opt-in): one thin line under the terminal with CPU, memory, disk, load, network and uptime, colored when a value gets high. Toggle it with the graph button on the terminal toolbar or in Settings → Behavior. It uses its own SSH channel and never touches your terminal.
+- **Error hints**: when the terminal prints an error QuickTerm recognises (port in use, permission denied, missing package, full disk, SSH and Docker errors and about 40 more), a red mark appears to the left of the line, outside the terminal. Click it, or select the line and press **Fix**, and a small window explains what happened and offers a one-click fix. Commands that change the system are labelled. Works offline on the AutoQT engine; an AI version arrives in 0.4.4.
+- **What's new** window with the changelog, shown once after an update and available in Settings → About.
+- Smoother interface: spring animations on dialogs, tabs and cards, clearer focus rings, softer transitions. All of it respects the Animations setting and reduced motion.
+
 ## 0.4.2 — Linux, macOS and background updates
 - **Linux and macOS** builds, identical to Windows: AppImage and deb (x64, arm64) for Linux, dmg and zip (Intel and Apple Silicon) for macOS. Every release now ships all of them, and the app updates itself everywhere it can: Windows installer, Linux AppImage, macOS app. Portable and deb update manually.
 - **Background updates, like Discord or Steam**: the app checks a few seconds after launch and every few hours, downloads the new version quietly and installs it when you close QuickTerm. A "Restart" notification appears once per version if you want it right away. The setting is now "Download updates in the background".

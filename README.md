@@ -48,15 +48,21 @@ Termius-level comfort without a subscription or a cloud. QuickTerm keeps everyth
 - 7 color schemes, 6 fonts, adjustable rounding and opacity
 
 **Files and network**
-- Two-pane SFTP with file and folder copy
+- Two-pane SFTP with file and folder copy, drag and drop to and from Explorer, built-in editor for configs and text files
 - Local and remote port forwarding (bound to 127.0.0.1 only)
 - Snippets, command palette (`Ctrl+K`), context menus
+
+**Server**
+- Optional metrics bar under the terminal: CPU, memory, disk, network, uptime
+- Error hints: a red mark next to a recognised error, click it for an explanation and a one-click fix (offline)
+- Import from OpenSSH, PuTTY, WinSCP, FileZilla, MobaXterm, Termius (CSV, keys by drag and drop); encrypted export
 
 **Keys**
 - Key store: generate ed25519 or import your own
 
 **Interface**
 - English and Russian, selectable in Settings (Auto follows your system language)
+- Updates install in place, no installer window (Windows)
 - Skins: eight built in (North, Sunset, Mint, Neon, Lavender, Sakura, plus seasonal New Year and Halloween), dark, light and system themes for North, custom window title, collapsible sidebar (`Ctrl+B`)
 - Auto-update like Discord or Steam: new versions download in the background and install when you close the app, or right away with one click on the "Restart" notification
 - Smooth animations, which can be turned off in settings
@@ -114,7 +120,7 @@ If the local terminal fails to start: `npm run rebuild-pty`.
 | `Ctrl+Shift+A` | AutoQT: ask below the terminal |
 
 ## Roadmap
-SOCKS proxy and code signing. Not planned yet: serial, terminal ligatures. Ideas and bugs: [Issues](https://github.com/northlinng/quickterm/issues). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). History: [CHANGELOG.md](CHANGELOG.md).
+Next: AI agents for AutoQT and error hints (0.4.4), SOCKS proxy, code signing. Not planned yet: serial, terminal ligatures. Ideas and bugs: [Issues](https://github.com/northlinng/quickterm/issues). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). History: [CHANGELOG.md](CHANGELOG.md).
 
 <div align="center">
 <br>

@@ -30,7 +30,7 @@ const FONTS = {
   'Системный моноширинный': 'ui-monospace, "Cascadia Mono", Consolas, Menlo',
 };
 const DEFAULTS = { theme: 'dark', radius: 20, blur: 14, panelAlpha: 72, skin: 'north', seasonAsked: '', scheme: 'Northling Midnight', font: 'JetBrains Mono',
-  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, autoCheck: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '', aqKnow: false, lang: 'auto' };
+  fontSize: 14, lineHeight: 1.2, cursor: 'block', blink: true, copyOnSelect: true, rightPaste: false, animations: true, autoCheck: true, navCollapsed: false, paletteKey: 'KeyK', syncServer: '', aqKnow: false, lang: 'auto', metrics: false, errMarks: true };
 const prefs = { ...DEFAULTS };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('qt-prefs') || '{}')); } catch {}
 if (!SCHEMES[prefs.scheme]) prefs.scheme = DEFAULTS.scheme;
@@ -159,6 +159,8 @@ function sBehavior(b) {
     srow('Скачивать обновления в фоне', chk('autoCheck'), 'Новая версия качается сама и ставится при закрытии QuickTerm. Плашка предложит перезапустить сразу'),
     srow('Язык', sel('lang', [['auto', 'Авто / Auto'], ['ru', 'Русский'], ['en', 'English']]), 'Язык интерфейса и подсказок AutoQT. Окно перезагрузится'),
     srow('AutoQT: не предупреждать об опасных командах', chk('aqKnow'), 'Включается и кнопкой «Я знаю, что делаю» в подсказке AutoQT. Совсем разрушительные команды всё равно не собираются'),
+    srow('Метрики сервера под терминалом', chk('metrics'), 'Процессор, память, диск и сеть в строке снизу. Включается и кнопкой с графиком на панели терминала'),
+    srow('Красная черта у ошибок в терминале', chk('errMarks'), 'Узнанная ошибка получает красную метку слева, по клику появляется подсказка с исправлением'),
     srow('Вставка правым кликом', chk('rightPaste'), 'Правый клик в терминале вставляет текст из буфера'),
     srow('Горячая клавиша палитры', sel('paletteKey', [['KeyK', 'Ctrl+K'], ['KeyP', 'Ctrl+P']]), 'Ctrl+K в bash и zsh стирает остаток строки, поэтому можно взять Ctrl+P'));
 }
@@ -256,6 +258,7 @@ function sAbout(b) {
   acts.append(
     button('GitHub', () => qt.openUrl(REPO_URL), 'primary', '', 'link'),
     button('Проверить обновления', () => checkUpdates(false), '', '', 'refresh'),
+    button('Что нового', () => showNews(true), '', '', 'sparkles'),
     button('Скопировать инфо для баг-репорта', async () => {
       await qt.clipWrite(await qt.sysInfo());
       status('Системная информация скопирована');
@@ -274,9 +277,9 @@ function renderSettings() {
   previewTerm = null;
   state.sTab ||= 'appearance';
   const bar = el('div', 'stabs'), body = el('div', 'sbody');
-  bar.append(...[['appearance', 'Внешний вид'], ['terminal', 'Терминал'], ['behavior', 'Поведение'], ['sync', 'Синхронизация'], ['about', 'О программе']]
+  bar.append(...[['appearance', 'Внешний вид'], ['terminal', 'Терминал'], ['behavior', 'Поведение'], ['sync', 'Синхронизация'], ['data', 'Импорт и экспорт'], ['about', 'О программе']]
     .map(([k, t]) => button(t, () => { state.sTab = k; renderSettings(); }, k === state.sTab ? 'on' : '')));
-  ({ appearance: sAppearance, terminal: sTerminal, behavior: sBehavior, sync: sSync, about: sAbout })[state.sTab](body);
+  ({ appearance: sAppearance, terminal: sTerminal, behavior: sBehavior, sync: sSync, data: sData, about: sAbout })[state.sTab](body);
   $('#page').replaceChildren(bar, body);
   const box = body.querySelector('.preview');
   if (!box) return;
