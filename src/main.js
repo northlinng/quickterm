@@ -330,7 +330,7 @@ handle('app:open-url', (url) => {
   return shell.openExternal(url);
 });
 // Обновления: версию узнаём из GitHub, а скачивает и ставит electron-updater (нужен latest.yml в релизе)
-const { newer, canSelfUpdate: selfUpdatable } = require('./update');
+const { newer, pretty, canSelfUpdate: selfUpdatable } = require('./update');
 const canSelfUpdate = () => selfUpdatable({ platform: process.platform, packaged: app.isPackaged, portable: !!process.env.PORTABLE_EXECUTABLE_FILE, appImage: !!process.env.APPIMAGE });
 let updater, downloaded = null, bgTimer = null;
 function getUpdater() {
@@ -339,9 +339,14 @@ function getUpdater() {
     updater = require('electron-updater').autoUpdater;
     // Резервный путь, когда подмена app.asar невозможна (сменился Electron, AppImage, macOS): всё равно без окна установщика
     updater.autoDownload = true;
+    // Буквенные фиксы: для semver «0.4.4-a» старее «0.4.4», поэтому что новее, решаем сами
+    updater.allowPrerelease = false;
+    updater.allowDowngrade = true;
+    const supported = updater.isUpdateSupported;
+    updater.isUpdateSupported = async (i) => newer(i.version, app.getVersion()) && supported(i);
     updater.autoInstallOnAppQuit = true;
     updater.on('download-progress', (p) => win?.webContents.send('update:event', 'progress', Math.round(p.percent)));
-    updater.on('update-downloaded', (i) => { downloaded = i.version; win?.webContents.send('update:event', 'ready', i.version); });
+    updater.on('update-downloaded', (i) => { downloaded = i.version; win?.webContents.send('update:event', 'ready', pretty(i.version)); });
   } catch { updater = null; }
   return updater;
 }
@@ -366,7 +371,7 @@ function stagePatch() {
     const file = await patch.download(m, updDir(), (p) => win?.webContents.send('update:event', 'progress', p));
     staged = { version: m.version, file, sha512: m.sha512 };
     patch.writeStaged(updDir(), staged);
-    win?.webContents.send('update:event', 'ready', m.version);
+    win?.webContents.send('update:event', 'ready', pretty(m.version));
     return true;
   })().finally(() => { staging = null; }));
 }
@@ -386,17 +391,17 @@ app.on('will-quit', () => { applyPatch(false); });
 handle('app:update', async () => {
   const r = await fetch('https://api.github.com/repos/northlinng/quickterm/releases/latest', { headers: { 'User-Agent': 'QuickTerm' } });
   const current = app.getVersion();
-  if (r.status === 404) return { state: 'latest', version: current, current };
+  if (r.status === 404) return { state: 'latest', version: pretty(current), current: pretty(current) };
   if (!r.ok) throw new Error('GitHub ответил ' + r.status);
   const j = await r.json();
   const version = String(j.tag_name).replace(/^v/i, '');
   const available = newer(version, current);
-  return { state: available ? 'available' : 'latest', version, current, url: j.html_url, canInstall: available && canSelfUpdate() };
+  return { state: available ? 'available' : 'latest', version: pretty(version), current: pretty(current), url: j.html_url, canInstall: available && canSelfUpdate() };
 });
 handle('update:install', async () => {
   const u = canSelfUpdate() && getUpdater();
   if (!u) throw new Error('В этой сборке автообновление недоступно, скачай новую версию со страницы релиза');
-  if (downloaded) { win?.webContents.send('update:event', 'ready', downloaded); return; }
+  if (downloaded) { win?.webContents.send('update:event', 'ready', pretty(downloaded)); return; }
   if (await stagePatch()) return;
   await u.checkForUpdates(); // autoDownload: загрузка стартует сама, прогресс и «готово» приходят событиями
 });
@@ -420,7 +425,7 @@ handle('update:restart', () => {
   if (stagedPatch() && applyPatch(true)) return app.quit();
   getUpdater()?.quitAndInstall(true, true); // тихо: без окна установщика
 });
-handle('app:info', () => [`QuickTerm ${app.getVersion()}`, `Electron ${process.versions.electron}`, `Chromium ${process.versions.chrome}`,
+handle('app:info', () => [`QuickTerm ${pretty(app.getVersion())}`, `Electron ${process.versions.electron}`, `Chromium ${process.versions.chrome}`,
   `Node ${process.versions.node}`, `ОС ${os.type()} ${os.release()} ${os.arch()}`, `node-pty: ${pty ? 'есть' : 'нет'}`].join('\n'));
 app.on('before-quit', () => { for (const s of sessions.values()) { try { s.pty?.kill(); } catch {} } });
 handle('ssh:ping', (sid) => new Promise((ok) => {
@@ -686,7 +691,7 @@ handle('app:changelog', (lang) => {
 
 // Без этого Chromium отключает WebGL на «чёрном списке» видеокарт, и терминал откатывается на медленный DOM
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
-handle('app:version', () => app.getVersion());
+handle('app:version', () => pretty(app.getVersion()));
 handle('win:min', () => win.minimize());
 handle('win:max', () => (win.isMaximized() ? win.unmaximize() : win.maximize()));
 handle('win:close', () => win.close());
@@ -696,7 +701,7 @@ handle('win:state', () => win.isMaximized());
 function tidyUpdates() {
   if (!app.isPackaged) return;
   const s = stagedPatch();
-  if (s) { win.webContents.once('did-finish-load', () => win.webContents.send('update:event', 'ready', s.version)); return; }
+  if (s) { win.webContents.once('did-finish-load', () => win.webContents.send('update:event', 'ready', pretty(s.version))); return; }
   try {
     for (const f of fs.readdirSync(updDir())) if (/^(app\.asar\.new|staged\.json)/.test(f)) fs.rmSync(path.join(updDir(), f), { force: true });
   } catch {}

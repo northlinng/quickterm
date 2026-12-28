@@ -97,7 +97,7 @@ Download from [Releases](https://github.com/northlinng/quickterm/releases/latest
 | --- | --- | --- |
 | Windows 10+ (x64) | `QuickTerm-Setup-<version>.exe` or `QuickTerm-Portable-<version>.exe` | Also available through winget: `winget install northling.QuickTerm` once the package is accepted |
 | Linux (x64, arm64) | `QuickTerm-<version>-linux-<arch>.AppImage` or `.deb` | The AppImage updates itself; the deb does not. Saving passwords needs a keyring (gnome-keyring or KWallet) |
-| macOS (Apple Silicon, Intel) | `QuickTerm-<version>-mac-<arch>.dmg` | Not notarized yet: on first launch right-click the app and choose Open. Shortcuts use Cmd instead of Ctrl |
+| macOS (Apple Silicon, Intel) | `QuickTerm-<version>-mac-<arch>.dmg` | Not notarized yet: on first launch open System Settings → Privacy & Security and choose Open Anyway. Shortcuts use Cmd instead of Ctrl |
 
 Builds are not code-signed yet, so Windows SmartScreen may warn you: click "More info", then "Run anyway". The source is open, so you can build it yourself. Every release ships `SHA256SUMS.txt` if you want to verify the download.
 

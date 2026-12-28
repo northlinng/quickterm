@@ -39,7 +39,7 @@ function parseChangelog(text) {
   const out = [];
   let cur = null;
   for (const line of text.split(/\r?\n/)) {
-    const m = /^##\s+v?(\d+\.\d+\.\d+)\s*(?:[—–-]\s*(.*))?$/.exec(line);
+    const m = /^##\s+v?(\d+\.\d+\.\d+[a-z]?)\s*(?:[—–-]\s*(.*))?$/.exec(line);
     if (m) { cur = { version: m[1], title: (m[2] || '').trim(), body: [] }; out.push(cur); } else if (cur) cur.body.push(line);
   }
   return out.map((s) => ({ ...s, body: s.body.join('\n').trim() }));

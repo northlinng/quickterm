@@ -91,7 +91,7 @@
 | --- | --- | --- |
 | Windows 10+ (x64) | `QuickTerm-Setup-<версия>.exe` или `QuickTerm-Portable-<версия>.exe` | Скоро и через winget: `winget install northling.QuickTerm`, когда пакет примут |
 | Linux (x64, arm64) | `QuickTerm-<версия>-linux-<arch>.AppImage` или `.deb` | AppImage обновляется сам, deb нет. Чтобы сохранять пароли, нужна связка ключей (gnome-keyring или KWallet) |
-| macOS (Apple Silicon, Intel) | `QuickTerm-<версия>-mac-<arch>.dmg` | Пока без нотаризации: при первом запуске нажми на приложение правой кнопкой и выбери «Открыть». Сочетания клавиш с Cmd вместо Ctrl |
+| macOS (Apple Silicon, Intel) | `QuickTerm-<версия>-mac-<arch>.dmg` | Пока без нотаризации: при первом запуске открой «Настройки → Конфиденциальность и безопасность» и нажми Open Anyway. Сочетания клавиш с Cmd вместо Ctrl |
 
 Сборки пока не подписаны сертификатом, поэтому SmartScreen в Windows может показать предупреждение: нажми «Подробнее», затем «Выполнить в любом случае». Исходники открыты, собрать можно самому. К каждому релизу прилагается `SHA256SUMS.txt` для проверки.
 

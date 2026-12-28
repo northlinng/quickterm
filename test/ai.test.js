@@ -67,3 +67,11 @@ test('AutoQT для PowerShell работает без сети и экрани�
   assert.strictEqual(p('check port 22 on srv', 'en').cmd, "Test-NetConnection 'srv' -Port 22");
   for (const lang of ['ru', 'en']) for (const x of globalThis.AQ.psExamples(lang)) assert.ok(p(x.text, lang).ok, x.text);
 });
+
+test('буквенные фиксы новее своей версии и старее следующей', () => {
+  const { newer, pretty } = require('../src/update');
+  const chain = ['0.4.3', '0.4.4', '0.4.4-a', '0.4.4-b', '0.4.5'];
+  chain.forEach((a, i) => chain.forEach((b, j) => assert.strictEqual(newer(a, b), i > j, `${a} > ${b}`)));
+  assert.ok(newer('1.0.0', '1.0.0-beta.1'));
+  assert.strictEqual(pretty('0.4.4-a'), '0.4.4a');
+});

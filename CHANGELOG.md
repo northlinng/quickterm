@@ -2,6 +2,10 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.4.4a — macOS fix
+- **macOS no longer says the app is damaged**: builds are now ad-hoc signed. The app is still not notarized, so on first launch open System Settings → Privacy & Security and choose Open Anyway.
+- Letter versions: small fixes are now released as 0.4.4a, 0.4.4b and so on. On 0.4.4 this one is not offered automatically, and it changes nothing on Windows or Linux.
+
 ## 0.4.4 — AI agent in the terminal
 - **AI agent**: the new **AI** button on a terminal opens a chat. Describe the task, and the agent runs commands right in your terminal, reads the output and continues. It works over SSH and in local shells (bash, zsh, PowerShell), not in cmd.exe.
 - **Your own API key**: Google Gemini (has a free tier), Groq, OpenRouter, Claude, OpenAI, a local Ollama, or any OpenAI-compatible server. Keys are encrypted on your computer.
