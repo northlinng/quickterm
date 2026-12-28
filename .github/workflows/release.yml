@@ -50,7 +50,7 @@ jobs:
         include:
           - { name: Windows, os: windows-latest, script: dist, files: "dist/*.exe\ndist/*.blockmap\ndist/latest.yml\ndist/patch/*" }
           - { name: Linux, os: ubuntu-latest, script: "dist:linux", files: "dist/*.AppImage\ndist/*.deb\ndist/latest-linux*.yml" }
-          - { name: macOS, os: macos-latest, script: "dist:mac", files: "dist/*.dmg\ndist/*.zip\ndist/*.blockmap\ndist/latest-mac.yml" }
+          - { name: macOS, os: macos-15-intel, script: "dist:mac", files: "dist/*.dmg\ndist/*.zip\ndist/*.blockmap\ndist/latest-mac.yml" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,8 @@ jobs:
       - run: npm test
       # Windows code signing: if the repository secrets hold a certificate (.pfx as base64 plus its password),
       # electron-builder signs the build itself. Without the secrets the build stays unsigned.
-      # macOS builds stay unsigned until an Apple Developer certificate is configured.
+      # macOS builds are only ad-hoc signed (build/adhoc-sign.js) until an Apple Developer certificate is configured.
+      # The Intel runner builds both architectures; arm64 runners often fail to be assigned.
       - name: Build Windows
         if: matrix.os == 'windows-latest'
         run: npm run dist
