@@ -7,4 +7,5 @@ require('./recipes3.js');
 require('./recipes4.js');
 require('./docs.js');
 require('./explain.js');
+require('./ps.js');
 module.exports = require('./engine.js');

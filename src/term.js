@@ -37,9 +37,11 @@ async function openSession(h) {
     ...(h.local ? [] : [['Открыть SFTP', () => openSftp(h.id)]]), ['Закрыть', () => closeSession(sid)],
     ['Закрыть остальные', () => [...tabs.keys()].filter((id) => id !== sid).forEach(closeSession)],
   ]);
-  const aqBtn = h.local ? null : button('AutoQT', () => toggleAutoQT(sid), 'aqbtn', 'AutoQT: опишите задачу словами, получите команду (Ctrl+Shift+A)', 'autoqt');
+  const aqOff = h.local && /cmd\.exe$/i.test(h.shell);
+  const aqBtn = aqOff ? null : button('AutoQT', () => toggleAutoQT(sid), 'aqbtn', 'AutoQT: опишите задачу словами, получите команду (Ctrl+Shift+A)', 'autoqt');
   t.aqBtn = aqBtn;
-  bar.append(el('span', 'title', h.name), el('span', 'grow'), ...(aqBtn ? [aqBtn] : []),
+  t.aiBtn = button('ИИ', () => aiToggle(sid), 'aqbtn', 'ИИ-агент: сам выполняет команды в этом терминале');
+  bar.append(el('span', 'title', h.name), el('span', 'grow'), ...(aqBtn ? [aqBtn] : []), t.aiBtn,
     button('', () => splitWith(h, 'row'), '', 'Разделить вертикально', 'columns'),
     button('', () => splitWith(h, 'column'), '', 'Разделить горизонтально', 'rows'),
     ...(h.local ? [] : [button('SFTP', () => openSftp(h.id), '', 'Файлы этого сервера', 'folder')]),
@@ -148,6 +150,7 @@ function closeSession(sid) {
   const t = tabs.get(sid);
   if (!t) return;
   qt.close(sid);
+  aiViews.delete(sid);
   t.ro?.disconnect(); clearInterval(t.aqTimer); t.term.dispose(); t.node.remove(); t.btn.remove(); tabs.delete(sid);
   if (active === sid) active = [...tabs.keys()].pop() || null;
   if (tabs.size < 2) split = cast = false;

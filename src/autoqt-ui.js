@@ -2,10 +2,12 @@
 const aqLang = () => LANG;
 const aqS = (ru, en) => (aqLang() === 'ru' ? ru : en);
 
+const isPS = (t) => !!t.host.local && /powershell|pwsh/i.test(t.host.shell);
+
 function aqInsert(sid, cmd, replace) {
   const t = tabs.get(sid);
   if (!t) return;
-  if (replace && t.aqTyped) send(sid, '\x15'); // Ctrl+U: стереть то, что AutoQT напечатал раньше
+  if (replace && t.aqTyped) send(sid, isPS(t) ? '\x1b' : '\x15'); // Ctrl+U (в PowerShell Esc): стереть напечатанное раньше
   send(sid, cmd);
   t.aqTyped = true;
   t.term.focus();
@@ -13,7 +15,7 @@ function aqInsert(sid, cmd, replace) {
 
 function toggleAutoQT(sid) {
   const t = tabs.get(sid);
-  if (!t || t.host.local) return;
+  if (!t || !t.aqBtn) return;
   if (t.aq) {
     const open = t.aq.hidden;
     t.aq.hidden = !open;
@@ -36,7 +38,8 @@ function toggleAutoQT(sid) {
   t.aqBtn && t.aqBtn.classList.add('on');
 
   // подсказки-примеры в строке меняются сами: так человек видит, как можно писать
-  const ex = AQ.examples(aqLang()).map((x) => x.text);
+  const examples = () => (isPS(t) ? AQ.psExamples : AQ.examples)(aqLang());
+  const ex = examples().map((x) => x.text);
   let n = Math.floor(Math.random() * ex.length);
   const rotate = () => { if (!box.hidden && !input.value) input.placeholder = ex[n++ % ex.length] + '…'; };
   rotate();
@@ -52,7 +55,7 @@ function toggleAutoQT(sid) {
     const lines = [code, el('div', 'aq-why', r.why)];
     if (r.risk === 1) lines.push(el('div', 'aq-tag', aqS('Меняет систему', 'Changes the system')));
     if (!r.osKnown && /^(sudo )?(apt|ufw)\b/.test(r.cmd)) lines.push(el('div', 'aq-tag', aqS('ОС сервера не определена: использованы команды Debian/Ubuntu', 'Server OS unknown: using Debian/Ubuntu commands')));
-    const parts = AQ.explain(r.cmd, aqLang());
+    const parts = isPS(t) ? [] : AQ.explain(r.cmd, aqLang());
     if (parts.length) {
       const det = el('details', 'aq-parts'), sum = el('summary', '', aqS('Что это значит', 'What this means'));
       det.append(sum, ...parts.map(([seg, d]) => { const p = el('div', 'aq-part'); p.append(el('code', '', seg), el('span', '', d)); return p; }));
@@ -70,7 +73,7 @@ function toggleAutoQT(sid) {
   function showHelp() {
     const names = { proc: ['Процессы', 'Processes'], svc: ['Службы', 'Services'], pkg: ['Пакеты', 'Packages'], file: ['Файлы', 'Files'], sys: ['Система', 'System'], net: ['Сеть', 'Network'], user: ['Пользователи', 'Users'], fw: ['Фаервол', 'Firewall'], docker: ['Docker', 'Docker'], git: ['Git', 'Git'], web: ['Веб и сертификаты', 'Web and certificates'], sec: ['Безопасность', 'Security'], db: ['Базы данных', 'Databases'] };
     const by = {};
-    for (const x of AQ.examples(aqLang())) (by[x.cat] = by[x.cat] || []).push(x.text);
+    for (const x of examples()) (by[x.cat] = by[x.cat] || []).push(x.text);
     const kids = [el('b', '', aqS('Опишите задачу словами, например:', 'Describe the task in plain words, for example:'))];
     for (const [cat, list] of Object.entries(by)) {
       const row = el('div', 'aq-alts');
@@ -86,7 +89,7 @@ function toggleAutoQT(sid) {
     if (t.aqHist[t.aqHist.length - 1] !== text) t.aqHist.push(text);
     t.aqPos = t.aqHist.length;
     if (/^(помощь|помоги|справка|что\s+(ты\s+)?умеешь|help|\?|what\s+can\s+you\s+do)$/i.test(text)) return void showHelp();
-    const r = AQ.parse(text, ctx());
+    const r = (isPS(t) ? AQ.parsePS : AQ.parse)(text, ctx());
     if (r.ok) {
       if (r.risk >= 2 && !prefs.aqKnow) {
         const card = showCmd(r, false);

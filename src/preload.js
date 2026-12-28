@@ -14,6 +14,7 @@ const invoke = {
   open: 'ssh:open', ping: 'ssh:ping',
   exportConfig: 'cfg:export', scanSource: 'cfg:scan', openConfig: 'cfg:open', dropFiles: 'drop:files', openConfigPath: 'cfg:open-path', addHosts: 'cfg:add',
   readFile: 'fs:read', writeFile: 'fs:write', upload: 'fs:upload', metricsSet: 'metrics:set', changelog: 'app:changelog',
+  aiConfig: 'ai:config', aiSave: 'ai:save', aiModels: 'ai:models', aiAsk: 'ai:ask',
   list: 'fs:list', mkdir: 'fs:mkdir', rename: 'fs:rename', remove: 'fs:remove', copy: 'fs:copy',
 };
 for (const [name, ch] of Object.entries(invoke)) api[name] = (...a) => ipc.invoke(ch, ...a);
@@ -33,5 +34,9 @@ api.dragOut = (...a) => ipc.send('fs:dragout', ...a);
 api.onDragState = (f) => ipc.on('fs:dragstate', (_, n, st, m) => f(n, st, m));
 api.onMetrics = (f) => ipc.on('metrics:data', (_, sid, m) => f(sid, m));
 api.pathsOf = (files) => Array.from(files).map((f) => webUtils.getPathForFile(f)).filter(Boolean);
+api.aiStop = (s) => ipc.send('ai:stop', s);
+api.aiAnswer = (s, id, yes) => ipc.send('ai:answer', s, id, yes);
+api.aiReset = (s) => ipc.send('ai:reset', s);
+api.onAi = (f) => ipc.on('ai:event', (_, s, ev) => f(s, ev));
 api.platform = process.platform;
 contextBridge.exposeInMainWorld('quickterm', api);

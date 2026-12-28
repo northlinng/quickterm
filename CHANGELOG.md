@@ -2,6 +2,13 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.4.4 — AI agent in the terminal
+- **AI agent**: the new **AI** button on a terminal opens a chat. Describe the task, and the agent runs commands right in your terminal, reads the output and continues. It works over SSH and in local shells (bash, zsh, PowerShell), not in cmd.exe.
+- **Your own API key**: Google Gemini (has a free tier), Groq, OpenRouter, Claude, OpenAI, a local Ollama, or any OpenAI-compatible server. Keys are encrypted on your computer.
+- **You stay in control**: by default the agent asks before anything that is not plain reading. You can make it ask for everything, or nothing. **Stop** interrupts it at any moment.
+- Command output is sent to the provider you chose. Common passwords, tokens and private keys are hidden first, but not every secret can be recognised.
+- **AutoQT in local terminals**: it now also works offline in local PowerShell (a first set of everyday tasks) and in local Linux and macOS shells.
+
 ## 0.4.3 — Updates without installers, drag and drop, editor
 - **In-place updates**: on Windows the app now updates itself without launching the installer. A release ships a small patch of the app code (`QuickTerm-app-<version>.asar.gz` plus a manifest); QuickTerm downloads it in the background, checks the SHA-512, and swaps the files while it restarts, with automatic rollback if anything goes wrong. If a release changes Electron itself, the app falls back to a silent full update, still without the installer wizard. Linux AppImage and macOS keep their own updaters.
 - **Import and export** (Settings → Import and export): export hosts, keys, snippets and tunnels into one file, optionally encrypted with a password (scrypt + AES-256-GCM). Import from OpenSSH config, PuTTY, WinSCP, FileZilla (SFTP only), MobaXterm, CSV (including the Termius template), or a QuickTerm file, with a preview where duplicates are marked and unchecked. Passwords from other apps are not imported. Termius has no export of its own, so move hosts through its CSV template or `~/.ssh/config`, and save keys from its Keychain as files.

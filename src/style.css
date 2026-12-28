@@ -506,3 +506,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .toast{transition:transform .45s var(--spring),opacity .3s var(--ease)}
 .srow input[type=checkbox]{accent-color:var(--accent)}
 html{scrollbar-color:color-mix(in srgb,var(--dim) 40%,transparent) transparent}
+
+/* ИИ-агент */
+.qai{width:min(340px,48%);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--line);font-size:13px}
+.qai[hidden],.qai-setup[hidden],.qai button[hidden]{display:none}
+.qai-head{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.qai-who{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.qai-setup{display:flex;flex-direction:column;gap:6px;padding:8px;border-bottom:1px solid var(--line);overflow:auto;max-height:60%}
+.qai select,.qai input,.qai textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--text);font-family:inherit;font-size:13px;min-width:0}
+.qai small{color:var(--dim)}
+.qai-log{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+.qai-msg{white-space:pre-wrap;word-break:break-word;user-select:text;flex:none}
+.qai-msg.me{align-self:flex-end;background:var(--soft);border-radius:12px;padding:6px 10px;max-width:90%}
+.qai-msg.note{color:var(--dim);font-size:12px}.qai-msg.warn{color:#e3b341}.qai-msg.err{color:#ef6b6b}
+.qai-msg.cmd{display:flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:8px 10px}
+.qai-msg.cmd code{color:var(--accent);white-space:pre-wrap}.qai-msg.cmd.failed{border-left-color:#ef6b6b}.qai-state{font-size:11px;color:var(--dim)}
+.qai-acts{display:flex;flex-wrap:wrap;gap:6px}
+.qai-foot{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.qai-mode{grid-column:1}.qai-foot .qai-stop{grid-column:2;grid-row:1}.qai-in{grid-column:1;resize:none}

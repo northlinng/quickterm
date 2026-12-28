@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, safeStorage, dialog, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, dialog, shell, clipboard, net: enet } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const net = require('net');
@@ -9,6 +9,7 @@ const sync = require('./sync');
 const importer = require('./import');
 const cfgio = require('./config-io');
 const metricsLib = require('./metrics');
+const { setupAI } = require('./ai/ipc');
 let pty = null;
 try { pty = require('node-pty'); } catch {}
 const REPO = 'https://github.com/northlinng/quickterm';
@@ -280,18 +281,21 @@ function detectOS(conn, hostId) {
 }
 
 // --- Терминал ---
+// Вывод сессии идёт в окно; пока работает ИИ-агент, сначала через него
+const output = (sid, d) => { const tap = sessions.get(sid)?.tap; if (tap) tap.data(d); else send('ssh:data', sid, d); };
+const ai = setupAI({ ipcMain, send, load, save, encrypt, decrypt, sessions, fetch: (...a) => enet.fetch(...a) });
 const pending = new Set();
 handle('ssh:open', async (sid, hostId, size) => {
   pending.add(sid);
   const conn = await connect(hostId);
   if (!pending.delete(sid)) return conn.end(); // вкладку закрыли, пока подключались
   const stream = await call(conn, 'shell', { term: 'xterm-256color', ...size });
-  sessions.set(sid, { conn, stream });
+  sessions.set(sid, { conn, stream, hostId });
   detectOS(conn, hostId);
-  stream.on('data', (d) => send('ssh:data', sid, d));
-  stream.stderr.on('data', (d) => send('ssh:data', sid, d));
+  stream.on('data', (d) => output(sid, d));
+  stream.stderr.on('data', (d) => output(sid, d));
   stream.on('close', () => conn.end());
-  conn.on('close', () => { sessions.delete(sid); { const g = gauges.get(sid); if (g) { clearInterval(g.timer); gauges.delete(sid); } } send('ssh:closed', sid); });
+  conn.on('close', () => { ai.close(sid); sessions.delete(sid); { const g = gauges.get(sid); if (g) { clearInterval(g.timer); gauges.delete(sid); } } send('ssh:closed', sid); });
 });
 ipcMain.on('ssh:input', (_, sid, d) => { const s = sessions.get(sid); (s?.pty || s?.stream)?.write(d); });
 ipcMain.on('ssh:resize', (_, sid, z) => {
@@ -314,14 +318,15 @@ handle('local:open', (sid, shellPath, size) => {
   if (!pty) throw new Error('Локальный терминал недоступен: модуль node-pty не собран. Выполни: npm run rebuild-pty');
   if (!shells().some(([p]) => p === shellPath)) throw new Error('Неизвестная оболочка');
   const p = pty.spawn(shellPath, [], { name: 'xterm-256color', cols: size.cols || 80, rows: size.rows || 24, cwd: os.homedir(), env: process.env });
-  sessions.set(sid, { pty: p });
-  p.onData((d) => send('ssh:data', sid, d));
-  p.onExit(() => { sessions.delete(sid); send('ssh:closed', sid); });
+  sessions.set(sid, { pty: p, shellPath });
+  p.onData((d) => output(sid, d));
+  p.onExit(() => { ai.close(sid); sessions.delete(sid); send('ssh:closed', sid); });
 });
 
 // --- О программе ---
 handle('app:open-url', (url) => {
-  if (url !== REPO && !url.startsWith(REPO + '/')) throw new Error('Ссылка не разрешена');
+  const keyPage = Object.values(require('./ai/providers').PROVIDERS).some((x) => x.keyUrl === url);
+  if (!keyPage && url !== REPO && !url.startsWith(REPO + '/')) throw new Error('Ссылка не разрешена');
   return shell.openExternal(url);
 });
 // Обновления: версию узнаём из GitHub, а скачивает и ставит electron-updater (нужен latest.yml в релизе)
